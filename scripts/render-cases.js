@@ -10,6 +10,7 @@ import { enableSilkBatching, linear, radial, SilkGraphics } from '/packages/pixi
 import { silkGl1 } from '/packages/pixi-silk/dist/shader-slot.js';
 import { pathStrokeDist } from '/packages/pixi-silk/dist/stroke.js';
 import { drawText, SilkText } from '/packages/pixi-silk/dist/text.js';
+import { Island, IslandFrame, IslandGauge } from '/packages/pixi-silk/dist/ui/island.js';
 import { enableWebGL1 } from '/packages/pixi-silk/dist/webgl1.js';
 import { enableWebGPU } from '/packages/pixi-silk/dist/webgpu.js';
 import { Application, Container, RenderTexture } from '/packages/pixi-silk/node_modules/pixi.js/dist/pixi.mjs';
@@ -613,6 +614,35 @@ const cases = {
     },
     // the fast path for the inside of solid rectangles and ellipses, against the full shader: a union
     // with a small rectangle inside each shape takes the slow path and has the same distance field
+    // island widgets (pixi-silk/ui/island): a frame with a rail band, an open island and a gauge,
+    // settled by hand. Compared between renderers, WebGL1 included.
+    'island-widgets': () => {
+        const root = new Container();
+        const view = { x: 0, y: 0, width: W, height: H };
+        const frame = new IslandFrame({
+            viewport: view,
+            bands: { left: 40, top: 12, right: 12, bottom: 12 },
+            ticker: null,
+        });
+        const dot = new SilkGraphics().circle(20, 20, 14).fill(0x0a84ff);
+        const island = new Island({
+            viewport: view,
+            edge: 'top',
+            ticker: null,
+            length: 160,
+            depth: 70,
+            views: { open: dot },
+        });
+        const gauge = new IslandGauge({ value: 0.68, size: 64, thickness: 7, caption: false, ticker: null });
+
+        island.go('open', true);
+        for (let i = 0; i < 120 && gauge.tick(1 / 60); i++);
+        gauge.position.set(130, 150);
+        // a light backdrop, so the dark island and bands show
+        root.addChild(new SilkGraphics().rect(0, 0, W, H).fill(0x8a94a6), frame, island, gauge);
+
+        return { scene: root, kind: 'none' };
+    },
     'solid-fast-path': () => {
         const make = (slow) => {
             const g = new SilkGraphics();
