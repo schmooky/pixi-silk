@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
     type BufferImageSource,
     GlTextureSystem,
@@ -115,6 +118,24 @@ describe('GLSL ES 1.00 conversion', () => {
         );
         expect(() => toGlsl100(src, 'vertex')).toThrow(/no cap/);
         expect(() => toGlsl100(src, 'vertex', { caps: { n: 16, m: 4 } })).toThrow(/matches no loop/);
+    });
+
+    it('throws on a bitwise and, and passes a logical and', () => {
+        const ok = 'uniform float u;\nvoid main(void)\n{\nbool b = u > 0.0 && u < 1.0;\n}';
+        expect(() => toGlsl100(ok, 'vertex')).not.toThrow();
+        expect(() => toGlsl100('uniform int u;\nvoid main(void)\n{\nint b = u & 3;\n}', 'vertex')).toThrow(
+            /'&' has no GLSL ES 1.00 rewrite/,
+        );
+        expect(() => toGlsl100('uniform int u;\nvoid main(void)\n{\nint b = 7;\nb &= u;\n}', 'vertex')).toThrow(
+            /'&' has no GLSL ES 1.00 rewrite/,
+        );
+    });
+
+    it('uses no regex lookbehind, which Safari before 16.4 cannot parse', () => {
+        const dir = fileURLToPath(new URL('../src', import.meta.url));
+        const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'));
+        const found = files.filter((f) => /\(\?<[!=]/.test(readFileSync(join(dir, f), 'utf8')));
+        expect(found).toEqual([]);
     });
 
     it('throws when a patch no longer matches', () => {
