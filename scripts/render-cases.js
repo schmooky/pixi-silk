@@ -6,7 +6,7 @@
 import { Glass } from '/packages/pixi-silk/dist/glass.js';
 import { SilkBundle } from '/packages/pixi-silk/dist/i18n.js';
 import { Silk, SilkMessage, SilkMessageLayer } from '/packages/pixi-silk/dist/i18n-pixi.js';
-import { enableSilkBatching, linear, radial, SilkGraphics } from '/packages/pixi-silk/dist/index.js';
+import { conic, enableSilkBatching, linear, radial, SilkGraphics } from '/packages/pixi-silk/dist/index.js';
 import { silkGl1 } from '/packages/pixi-silk/dist/shader-slot.js';
 import { pathStrokeDist } from '/packages/pixi-silk/dist/stroke.js';
 import { drawText, SilkText } from '/packages/pixi-silk/dist/text.js';
@@ -614,6 +614,30 @@ const cases = {
     },
     // the fast path for the inside of solid rectangles and ellipses, against the full shader: a union
     // with a small rectangle inside each shape takes the slow path and has the same distance field
+    // conic rings: the round end cap over the start cap near a full turn (tip shadow), past one
+    // turn (latest lap on top), with the shadow off, a short arc and split half arcs with `range`.
+    'conic-ring-tips': () => {
+        const g = new SilkGraphics().rect(0, 0, W, H).fill(0x101418);
+        const ring = conic([0xfa114f, 0xff5e8a]);
+        const stops = [0xff375f, 0xffd60a, 0x30d158];
+        const first = conic(stops, { range: [0, 0.5], sweep: Math.PI, sweepDirection: 'shape' });
+        const second = conic(stops, { range: [0.5, 1], sweep: Math.PI, sweepDirection: 'shape' });
+        const top = -Math.PI / 2;
+
+        g.arcSweep(64, 64, 40, top, Math.PI * 2 * 0.97).stroke({ width: 16, cap: 'round', gradient: ring });
+        g.arcSweep(192, 64, 40, top, Math.PI * 2 * 1.3).stroke({ width: 16, cap: 'round', gradient: ring });
+        g.arcSweep(64, 192, 40, top, -Math.PI * 2 * 0.97).stroke({
+            width: 16,
+            cap: 'round',
+            color: 0x30d158,
+            tipShadow: false,
+        });
+        g.arcSweep(150, 160, 30, top, 0.2).stroke({ width: 14, cap: 'round', gradient: ring });
+        g.arcSweep(200, 200, 34, top, Math.PI).stroke({ width: 12, cap: 'round', gradient: first });
+        g.arcSweep(200, 200, 34, Math.PI / 2, Math.PI * 0.8).stroke({ width: 12, cap: 'round', gradient: second });
+
+        return { scene: g, kind: 'none' };
+    },
     // island widgets (pixi-silk/ui/island): a frame with a rail band, an open island and a gauge,
     // settled by hand. Compared between renderers, WebGL1 included.
     'island-widgets': () => {

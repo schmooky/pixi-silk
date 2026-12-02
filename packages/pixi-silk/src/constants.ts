@@ -21,7 +21,7 @@ export const INSTANCE_ATTRIBUTES = [
     'aFill', // premultiplied rgba (for gradients: alpha multiplier as premultiplied white)
     'aStroke', // premultiplied rgba
     'aGrad', // gradient geometry in local space
-    'aPaint', // gradientKind, atlasRow, extendMode, 0
+    'aPaint', // gradientKind, atlasRow, extendMode, arc tip shadow / segment neighbour radius
     'aDash', // dash, gap, offset, strokeAlign (-1 inside .. 0 center .. +1 outside)
     'aFx', // spread, progressive blur end sigma, progressive blur angle, batch object index + 1 (0 = not batched)
 ] as const;
@@ -74,6 +74,10 @@ export const Flag = {
     Inner: 32768,
     /** Blur goes from `aMeta.w` to `aFx.y` along the angle `aFx.z`. */
     Progressive: 65536,
+    /** Conic stroke gradient that follows its arc exactly: same centre, start and sweep. */
+    GradArcAligned: 131072,
+    /** The end cap of a round arc reaches its start cap, so the tip owns the overlap. */
+    ArcTipOverlap: 262144,
 } as const;
 export type Flag = (typeof Flag)[keyof typeof Flag];
 

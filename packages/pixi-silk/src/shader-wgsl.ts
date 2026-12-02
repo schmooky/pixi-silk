@@ -689,7 +689,61 @@ fn rampAt(t: f32, row: i32) -> vec4<f32> {
     return mix(a, b, f);
 }
 
-fn gradientColor(p: vec2<f32>, u: f32, L: f32, kind: i32) -> vec4<f32> {
+fn rampColor(t0: f32) -> vec4<f32> {
+    var t = t0;
+    let ext = i32(vPaint.z + 0.5);
+    if (ext == 1) {
+        t = fract(t);
+    } else if (ext == 2) {
+        t = 1.0 - abs(fmod(t, 2.0) - 1.0);
+    }
+    t = clamp(t, 0.0, 1.0);
+    return rampAt(t, i32(vPaint.y + 0.5));
+}
+
+// x: end-cap coverage, y: occlusion of the earlier stroke beneath it.
+// Resolve ownership from the nearest earlier point on the path, including its
+// start cap when the projected point lies before the start of the arc.
+fn arcTipOverlap(q: vec2<f32>, r: f32, start: f32, sweep: f32, hw: f32, shadow: bool) -> vec2<f32> {
+    let e = start + sweep;
+    let s = sign(sweep);
+    let v = vec2<f32>(cos(e), sin(e));
+    let p = q - r * v;
+    let a = length(p);
+    if (s == 0.0 || dot(p, s * vec2<f32>(-v.y, v.x)) < 0.0) {
+        return vec2<f32>(0.0);
+    }
+
+    // Ownership of the gradient end colour can extend beyond the shadow's reach.
+    if (shadow && a >= 2.0 * hw) {
+        return vec2<f32>(0.0);
+    }
+
+    let onArc = fmod((e - atan2(q.y, q.x)) * s, TAU) <= abs(sweep);
+    let b = select(length(q - r * vec2<f32>(cos(start), sin(start))), abs(length(q) - r), onArc);
+    if (!onArc && b >= a) {
+        return vec2<f32>(0.0);
+    }
+
+    let tip = cover(a - hw);
+    if (!shadow) {
+        return vec2<f32>(tip, 0.0);
+    }
+
+    let k = hw / max(a, hw);
+    let c = cover(b - hw);
+    let fade = 1.0 - smoothstep(hw, 2.0 * hw, a);
+    return vec2<f32>(tip, (1.0 - sqrt(max(1.0 - k * k, 0.0))) * step(1e-9, c) * fade);
+}
+
+// Decorative occlusion is independent of arc geometry and paint selection.
+fn shadeStrokeOverlap(color: vec4<f32>, tip: vec4<f32>, overlap: vec2<f32>) -> vec4<f32> {
+    var c = color;
+    c = vec4<f32>(c.rgb * (1.0 - overlap.y), c.a);
+    return mix(c, tip, overlap.x);
+}
+
+fn gradientColor(p: vec2<f32>, u: f32, L: f32, kind: i32, cap: i32, hw: f32, flags: i32) -> vec4<f32> {
     if (kind == 5) {
         return meshColor(p);
     }
@@ -703,23 +757,29 @@ fn gradientColor(p: vec2<f32>, u: f32, L: f32, kind: i32) -> vec4<f32> {
         let q = p - vGrad.xy;
         let sw = vGrad.w;
         let asw = max(abs(sw), 1e-9);
+        let partialArc = asw < TAU - 1e-4;
+        let alignedArc = (flags & 131072) != 0;
+        let padRoundCaps = cap == 1 && i32(vPaint.z + 0.5) == 0;
         var rel = fmod((atan2(q.y, q.x) - vGrad.z) * select(1.0, -1.0, sw < 0.0), TAU);
         // keep the region right before the start on the start color (round caps)
-        if (asw < TAU - 1e-4 && rel > 0.5 * (asw + TAU)) {
+        if (partialArc && rel > 0.5 * (asw + TAU)) {
             rel -= TAU;
         }
-        t = rel / asw;
+        // On overlapping turns, sample the most recent lap at this angle.
+        if (asw > TAU && alignedArc) {
+            rel += floor((asw - rel) / TAU) * TAU;
+        }
+        // A zero-length round arc is a dot in the first stop, not a split ramp.
+        t = select(rel / asw, 0.0, abs(sw) < 1e-9);
+        if (alignedArc && partialArc && padRoundCaps) {
+            // The cap diameter is the minimum length that separates the two caps.
+            let capDiameter = hw + hw;
+            t = clamp(t, 0.0, 1.0) * smoothstep(0.0, capDiameter, L);
+        }
     } else {
         t = u / max(L, 1e-9);
     }
-    let ext = i32(vPaint.z + 0.5);
-    if (ext == 1) {
-        t = fract(t);
-    } else if (ext == 2) {
-        t = 1.0 - abs(fmod(t, 2.0) - 1.0);
-    }
-    t = clamp(t, 0.0, 1.0);
-    return rampAt(t, i32(vPaint.y + 0.5));
+    return rampColor(t);
 }
 
 // Signed distance of a closed shape (rect, ellipse, sector, heart, star, triangle, path fill) at p,
@@ -1005,7 +1065,7 @@ fn mainFragment(input: VSOut) -> @location(0) vec4<f32> {
         if (deep) {
             var fc = vFill;
             if (gkFast > 0) {
-                fc *= gradientColor(p, 0.0, 1.0, gkFast);
+                fc *= gradientColor(p, 0.0, 1.0, gkFast, 0, 0.0, flags);
             }
             fc *= vTint;
             if (fc.a <= 0.0 && max(fc.r, max(fc.g, fc.b)) <= 0.0) {
@@ -1029,6 +1089,7 @@ fn mainFragment(input: VSOut) -> @location(0) vec4<f32> {
     var L = 1.0;
     var fillScale = 1.0;
     var areaCov = 0.0;
+    var tipOverlap = vec2<f32>(0.0);
 
     gHwEff = hwEff;
     gAlign = align;
@@ -1047,6 +1108,14 @@ fn mainFragment(input: VSOut) -> @location(0) vec4<f32> {
         let r = vShape0.z;
         u = (h - select(1.0, -1.0, sweep < 0.0) * atan2(qr.x, qr.y)) * r;
         L = 2.0 * h * r;
+        if (full) {
+            u = fmod((atan2(q.y, q.x) - vShape0.w) * sign(sweep), TAU) * r;
+        }
+        // Only crossing aligned gradients need end-cap colour ownership without a shadow.
+        let tipShadow = vPaint.w > 0.5;
+        if (tipShadow || (flags & 262144) != 0) {
+            tipOverlap = arcTipOverlap(q, r, vShape0.w, sweep, hwEff, tipShadow);
+        }
         let v = abs(len - r);
         if (dashed) {
             sd = dashSD(u, v, L, hwEff, cap0, full);
@@ -1141,15 +1210,19 @@ fn mainFragment(input: VSOut) -> @location(0) vec4<f32> {
     // paints
     var fillCol = select(vec4<f32>(0.0), vFill, hasFill);
     var strokeCol = vStroke;
+    var tipCol = vStroke;
     let gk = i32(vPaint.x + 0.5);
     if (gk > 0) {
-        let g = gradientColor(p, u, L, gk);
+        let g = gradientColor(p, u, L, gk, cap0, hwEff, flags);
         if ((flags & 4096) != 0) {
             strokeCol *= g;
+            tipCol = select(strokeCol, vStroke * rampColor(1.0), gk == 3 && (flags & 131072) != 0);
         } else {
             fillCol *= g;
         }
     }
+
+    strokeCol = shadeStrokeOverlap(strokeCol, tipCol, tipOverlap);
 
     var col: vec4<f32>;
     if (inner) {

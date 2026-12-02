@@ -55,6 +55,7 @@ Offsets are clamped to 0 to 1 and made non-decreasing, as in CSS.
 | `easing` | `'linear'` | `'smooth'` runs a monotone spline through the stops. A function `(t) => number` remaps the ramp. |
 | `extend` | `'pad'` | Outside 0 to 1: hold the end colours (`'pad'`), tile (`'repeat'`) or mirror (`'reflect'`) |
 | `units` | `'shape'` | `'shape'` measures points in fractions of each shape's box. `'local'` uses the graphics' local units. |
+| `range` | `[0, 1]` | The part of the ramp to use, before easing. Reversed ends reverse the colours. |
 
 OKLab is a perceptual space. A red-to-green ramp passes through yellow instead of a muddy brown,
 and lightness changes evenly. Use `'linear'` for light falloff and `'srgb'` to match CSS.
@@ -65,6 +66,16 @@ never overshoots the stop colours.
 
 With `units: 'shape'`, one gradient fits every shape it paints. With `units: 'local'`, one ramp
 spans many shapes, such as the bars of a chart or a row of pills.
+
+`range` splits one ramp across several shapes. A progress ring drawn as two half arcs keeps its
+colours fixed while it grows. `sweepDirection: 'shape'` on a `conic()` keeps the size of an
+explicit `sweep` and takes its sign from the arc.
+
+```ts
+const stops = [0xff375f, 0xffd60a, 0x30d158];
+const first = conic(stops, { range: [0, 0.5], sweep: Math.PI, sweepDirection: 'shape' });
+const second = conic(stops, { range: [0.5, 1], sweep: Math.PI, sweepDirection: 'shape' });
+```
 
 ## Mesh gradients
 

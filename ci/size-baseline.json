@@ -1,31 +1,31 @@
 {
   "everything": {
-    "gzip": 30812,
-    "brotli": 27152
+    "gzip": 33397,
+    "brotli": 29383
   },
   "SilkGraphics": {
-    "gzip": 26602,
-    "brotli": 23422
+    "gzip": 28775,
+    "brotli": 25319
   },
   "SilkGraphics + gradients": {
-    "gzip": 27046,
-    "brotli": 23824
+    "gzip": 29025,
+    "brotli": 25544
   },
   "createSilkApp": {
-    "gzip": 1247,
-    "brotli": 1080
+    "gzip": 1245,
+    "brotli": 1081
   },
   "webgpu (enableWebGPU)": {
-    "gzip": 8566,
-    "brotli": 7737
+    "gzip": 9833,
+    "brotli": 8879
   },
   "webgl1 (enableWebGL1)": {
-    "gzip": 5134,
-    "brotli": 4684
+    "gzip": 5144,
+    "brotli": 4688
   },
   "gradients": {
-    "gzip": 2224,
-    "brotli": 1989
+    "gzip": 2353,
+    "brotli": 2109
   },
   "motion (damp, Spring, ease)": {
     "gzip": 441,
@@ -52,68 +52,68 @@
     "brotli": 3376
   },
   "ui/radial (RadialMenu)": {
-    "gzip": 31926,
-    "brotli": 28226
+    "gzip": 34094,
+    "brotli": 30099
   },
   "ui/button (SilkButton)": {
-    "gzip": 29646,
-    "brotli": 26184
+    "gzip": 31815,
+    "brotli": 28081
   },
   "ui/dock (ButtonDock)": {
-    "gzip": 1044,
-    "brotli": 942
+    "gzip": 1079,
+    "brotli": 977
   },
   "ui/gizmo": {
-    "gzip": 34018,
-    "brotli": 30020
+    "gzip": 36201,
+    "brotli": 31924
   },
   "ui/outline": {
-    "gzip": 28765,
-    "brotli": 25349
+    "gzip": 30952,
+    "brotli": 27278
   },
   "ui/pathgizmo": {
-    "gzip": 33719,
-    "brotli": 29775
+    "gzip": 35919,
+    "brotli": 31649
   },
   "ui/snap": {
-    "gzip": 29335,
-    "brotli": 25871
+    "gzip": 31498,
+    "brotli": 27774
   },
   "ui/camera": {
-    "gzip": 30558,
-    "brotli": 26945
+    "gzip": 32739,
+    "brotli": 28817
   },
   "ui/camera (Camera only)": {
-    "gzip": 3404,
-    "brotli": 3057
+    "gzip": 3439,
+    "brotli": 3100
   },
   "ui/measure": {
-    "gzip": 28990,
-    "brotli": 25474
+    "gzip": 31171,
+    "brotli": 27373
   },
   "ui/grid": {
-    "gzip": 28112,
-    "brotli": 24777
+    "gzip": 30299,
+    "brotli": 26621
   },
   "ui/ruler": {
-    "gzip": 29370,
-    "brotli": 25898
+    "gzip": 31540,
+    "brotli": 27748
   },
   "ui/guides": {
-    "gzip": 29883,
-    "brotli": 26334
+    "gzip": 32054,
+    "brotli": 28242
   },
   "ui/marquee": {
-    "gzip": 29095,
-    "brotli": 25634
+    "gzip": 31282,
+    "brotli": 27555
   },
   "ui/group": {
     "gzip": 1117,
     "brotli": 1018
   },
   "ui/spacing": {
-    "gzip": 29220,
-    "brotli": 25768
+    "gzip": 31384,
+    "brotli": 27657
   },
   "ui/spacing (findSpacing)": {
     "gzip": 899,
@@ -124,56 +124,56 @@
     "brotli": 1230
   },
   "ui/color": {
-    "gzip": 36499,
-    "brotli": 32132
+    "gzip": 38489,
+    "brotli": 33868
   },
   "ui/halo": {
-    "gzip": 30590,
-    "brotli": 27021
+    "gzip": 32754,
+    "brotli": 28875
   },
   "ui/island": {
-    "gzip": 36223,
-    "brotli": 31945
+    "gzip": 38426,
+    "brotli": 33932
   },
   "ui/brush": {
-    "gzip": 29431,
-    "brotli": 25970
+    "gzip": 31607,
+    "brotli": 27876
   },
   "ui/modes": {
-    "gzip": 34168,
-    "brotli": 30237
+    "gzip": 36338,
+    "brotli": 32125
   },
   "ui/dial": {
-    "gzip": 31164,
-    "brotli": 27565
+    "gzip": 33339,
+    "brotli": 29490
   },
   "ui/timeline": {
-    "gzip": 30541,
-    "brotli": 26944
+    "gzip": 32726,
+    "brotli": 28889
   },
   "ui/odometer": {
-    "gzip": 2159,
-    "brotli": 1980
+    "gzip": 2195,
+    "brotli": 2011
   },
   "ui/gesture": {
     "gzip": 940,
     "brotli": 859
   },
   "glass": {
-    "gzip": 30189,
-    "brotli": 26464
+    "gzip": 32380,
+    "brotli": 28362
   },
   "glow": {
-    "gzip": 29033,
-    "brotli": 25529
+    "gzip": 31104,
+    "brotli": 27332
   },
   "text": {
-    "gzip": 23371,
-    "brotli": 20643
+    "gzip": 24133,
+    "brotli": 21224
   },
   "text (SilkText)": {
-    "gzip": 21276,
-    "brotli": 18803
+    "gzip": 21430,
+    "brotli": 18977
   },
   "text (layoutText, sdfFromAlpha)": {
     "gzip": 9162,
@@ -204,51 +204,51 @@
     "brotli": 3293
   },
   "ui/textedit (TextEditor)": {
-    "gzip": 54785,
-    "brotli": 47131
+    "gzip": 56990,
+    "brotli": 48894
   },
   "ui/pill (ValuePill)": {
-    "gzip": 27251,
-    "brotli": 23976
+    "gzip": 29417,
+    "brotli": 25875
   },
   "ui/panel (Panel)": {
-    "gzip": 56563,
-    "brotli": 49000
+    "gzip": 58796,
+    "brotli": 50838
   },
   "ui/layers (LayerTree)": {
-    "gzip": 69472,
-    "brotli": 59818
+    "gzip": 71717,
+    "brotli": 61718
   },
   "ui/layers (tree math)": {
     "gzip": 890,
     "brotli": 817
   },
   "ui/inspector (Inspector)": {
-    "gzip": 70249,
-    "brotli": 60589
+    "gzip": 72275,
+    "brotli": 62282
   },
   "ui/minimap (Minimap)": {
-    "gzip": 29540,
-    "brotli": 26027
+    "gzip": 31708,
+    "brotli": 27944
   },
   "layout": {
     "gzip": 3643,
     "brotli": 3330
   },
   "ui/layout (SmartContainer)": {
-    "gzip": 7378,
-    "brotli": 6736
+    "gzip": 7414,
+    "brotli": 6755
   },
   "ui/layout (FlexContainer)": {
-    "gzip": 6017,
-    "brotli": 5504
+    "gzip": 6050,
+    "brotli": 5531
   },
   "ui/layout (layoutDebug)": {
-    "gzip": 10080,
-    "brotli": 9187
+    "gzip": 10123,
+    "brotli": 9208
   },
   "ui (everything)": {
-    "gzip": 143484,
-    "brotli": 120424
+    "gzip": 156859,
+    "brotli": 131456
   }
 }

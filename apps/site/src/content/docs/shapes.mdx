@@ -69,13 +69,19 @@ g.arcSweep(100, 100, 60, -Math.PI / 2, Math.PI * 2 * progress)
 `arcSweep(cx, cy, radius, startAngle, sweep)` takes a signed sweep that turns clockwise on screen.
 `arc(cx, cy, radius, startAngle, endAngle, anticlockwise)` has the Canvas signature. Angles are in
 radians with y pointing down, so `-Math.PI / 2` is 12 o'clock. A sweep of a full turn or more
-draws a closed ring.
+covers the whole ring. `arcSweep()` keeps the extra turns, so the end cap goes on over the earlier
+lap. `arc()` keeps the Canvas behaviour and stops at one turn.
+
+Near a full turn, a round end cap reaches the start cap. There the tip casts a soft shadow on the
+stroke under it, which fades within one stroke width. Set `tipShadow: false` to turn it off. Dashed
+arcs have no shadow.
 
 Arcs are open curves, so you stroke them. `cap` defaults to `'butt'`, as in Pixi. Each arc starts a
 subpath of its own. Unlike `Graphics.arc`, it does not draw a line from the previous point.
 
 A `conic()` gradient on an arc spans that arc. Its start and sweep default to the arc's own, so the
-ramp runs from cap to cap however long the arc is.
+ramp runs from cap to cap however long the arc is. A short round arc keeps the first colour until
+it is one stroke width long. On an arc of more than one turn, the latest lap shows.
 
 ```ts
 const RING = conic([0xfa114f, 0xff5e8a]);

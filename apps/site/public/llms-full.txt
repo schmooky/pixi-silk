@@ -171,7 +171,7 @@ Mesh<SilkGeometry, Shader>.constructor
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-|  `defaults` | `static` | `Required`\<`Omit`\<[`SilkGraphicsOptions`](https://pixi-silk.schmooky.dev/api/interfaces/SilkGraphicsOptions/), `"label"` \| `"batch"`\>\> | Settings for new objects. Change them before you create any SilkGraphics. | [packages/pixi-silk/src/SilkGraphics.ts:638](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L638) |
+|  `defaults` | `static` | `Required`\<`Omit`\<[`SilkGraphicsOptions`](https://pixi-silk.schmooky.dev/api/interfaces/SilkGraphicsOptions/), `"label"` \| `"batch"`\>\> | Settings for new objects. Change them before you create any SilkGraphics. | [packages/pixi-silk/src/SilkGraphics.ts:643](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L643) |
 
 ### Accessors
 
@@ -339,7 +339,7 @@ arcSweep(
 ): this;
 ```
 
-Open arc from a start angle and a signed sweep, radians. Positive sweeps clockwise on screen, clamped to one turn.
+Open arc from a start angle and a signed sweep, radians. Positive sweeps clockwise on screen. Sweeps may exceed one turn.
 
 ##### Parameters
 
@@ -1356,10 +1356,11 @@ How a stroke is painted: width (or tapered widths), alignment, caps, dashes, plu
 |  `dashOffset?` | `number` | Shifts the dash pattern along the path, in local units. Default 0. | - | [packages/pixi-silk/src/SilkGraphics.ts:148](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L148) |
 |  `gradient?` | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/) | Gradient paint. `color` (if given) tints it. | [`FillStyle`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/).[`gradient`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/#gradient) | [packages/pixi-silk/src/SilkGraphics.ts:88](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L88) |
 |  `innerShadow?` | [`InnerShadow`](https://pixi-silk.schmooky.dev/api/interfaces/InnerShadow/) \| [`InnerShadow`](https://pixi-silk.schmooky.dev/api/interfaces/InnerShadow/)[] | One or more shadows inside closed shapes, drawn in order on top of the fill. | [`FillStyle`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/).[`innerShadow`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/#innershadow) | [packages/pixi-silk/src/SilkGraphics.ts:102](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L102) |
-|  `join?` | [`LineJoin`](https://pixi-silk.schmooky.dev/api/types/LineJoin/) | How segments meet at the corners of paths, polygons and sharp rects, triangles and stars. `miter` extends the outer edges to a point, `bevel` cuts the corner flat, `round` rounds it. Default `miter`, as in Canvas 2D, SVG and Pixi. | - | [packages/pixi-silk/src/SilkGraphics.ts:156](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L156) |
-|  `miterLimit?` | `number` | A miter longer than this many half line widths becomes a bevel, as in Canvas 2D and SVG. Default 10. | - | [packages/pixi-silk/src/SilkGraphics.ts:161](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L161) |
+|  `join?` | [`LineJoin`](https://pixi-silk.schmooky.dev/api/types/LineJoin/) | How segments meet at the corners of paths, polygons and sharp rects, triangles and stars. `miter` extends the outer edges to a point, `bevel` cuts the corner flat, `round` rounds it. Default `miter`, as in Canvas 2D, SVG and Pixi. | - | [packages/pixi-silk/src/SilkGraphics.ts:158](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L158) |
+|  `miterLimit?` | `number` | A miter longer than this many half line widths becomes a bevel, as in Canvas 2D and SVG. Default 10. | - | [packages/pixi-silk/src/SilkGraphics.ts:163](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L163) |
 |  `op?` | [`ShapeOp`](https://pixi-silk.schmooky.dev/api/types/ShapeOp/) | Combines the closed shapes of the active path into one shape. `subtract` takes every later shape out of the first one, `intersect` keeps what they all cover, and `exclude` keeps what an odd number of them cover. `union` is the same as `union: true`. A path from `moveTo()` or `svgPath()` takes part as one shape, even-odd. With `stroke()`, the stroke follows the outline of the result. See [SilkGraphics.boolean](https://pixi-silk.schmooky.dev/api/classes/SilkGraphics/#boolean) for nested operations. Default none: every shape is painted on its own. | [`FillStyle`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/).[`op`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/#op) | [packages/pixi-silk/src/SilkGraphics.ts:119](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L119) |
 |  `spread?` | `number` | Grows the shape by this many local units before it is blurred, like a Figma shadow spread. Negative shrinks it. | [`FillStyle`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/).[`spread`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/#spread) | [packages/pixi-silk/src/SilkGraphics.ts:95](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L95) |
+|  `tipShadow?` | `boolean` | Shade a round arc tip where it touches its start cap, near one full turn. Default true. | - | [packages/pixi-silk/src/SilkGraphics.ts:152](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L152) |
 |  `union?` | `boolean` | Paints every closed shape of the active path as one shape: their distance fields merge, so overlaps are painted once and blur, anti-aliasing and opacity show no seam where they meet. Polygons from `poly()` and `moveTo()` join in too, each subpath on its own. With `stroke()`, the stroke follows the outline of the union, and open paths merge into one stroke. Default false. | [`FillStyle`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/).[`union`](https://pixi-silk.schmooky.dev/api/interfaces/FillStyle/#union) | [packages/pixi-silk/src/SilkGraphics.ts:110](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L110) |
 |  `width?` | `number` \| `number`[] | Default 1. On polylines an array tapers the stroke: `[start, end]` interpolates along the path length, one value per point sets each vertex. | - | [packages/pixi-silk/src/SilkGraphics.ts:140](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L140) |
 
@@ -1935,13 +1936,19 @@ g.arcSweep(100, 100, 60, -Math.PI / 2, Math.PI * 2 * progress)
 `arcSweep(cx, cy, radius, startAngle, sweep)` takes a signed sweep that turns clockwise on screen.
 `arc(cx, cy, radius, startAngle, endAngle, anticlockwise)` has the Canvas signature. Angles are in
 radians with y pointing down, so `-Math.PI / 2` is 12 o'clock. A sweep of a full turn or more
-draws a closed ring.
+covers the whole ring. `arcSweep()` keeps the extra turns, so the end cap goes on over the earlier
+lap. `arc()` keeps the Canvas behaviour and stops at one turn.
+
+Near a full turn, a round end cap reaches the start cap. There the tip casts a soft shadow on the
+stroke under it, which fades within one stroke width. Set `tipShadow: false` to turn it off. Dashed
+arcs have no shadow.
 
 Arcs are open curves, so you stroke them. `cap` defaults to `'butt'`, as in Pixi. Each arc starts a
 subpath of its own. Unlike `Graphics.arc`, it does not draw a line from the previous point.
 
 A `conic()` gradient on an arc spans that arc. Its start and sweep default to the arc's own, so the
-ramp runs from cap to cap however long the arc is.
+ramp runs from cap to cap however long the arc is. A short round arc keeps the first colour until
+it is one stroke width long. On an arc of more than one turn, the latest lap shows.
 
 ```ts
 const RING = conic([0xfa114f, 0xff5e8a]);
@@ -2365,6 +2372,7 @@ g.circle(0, 0, 20).stroke({ width: 4, color: 0xffffff, alignment: 'inside' });
 | `dash` | none | `[dash, gap]`, or one number for equal dash and gap |
 | `dashOffset` | 0 | Shifts the pattern along the path, in local units |
 | `dashFit` | `true` | Stretches the pattern on closed outlines so it tiles without a short dash |
+| `tipShadow` | `true` | Shades the stroke under a round arc tip where it reaches the start cap ([Arcs and rings](https://pixi-silk.schmooky.dev/docs/shapes/#arcs-and-rings)) |
 
 ### Align a stroke inside or outside
 
@@ -2723,6 +2731,7 @@ Offsets are clamped to 0 to 1 and made non-decreasing, as in CSS.
 | `easing` | `'linear'` | `'smooth'` runs a monotone spline through the stops. A function `(t) => number` remaps the ramp. |
 | `extend` | `'pad'` | Outside 0 to 1: hold the end colours (`'pad'`), tile (`'repeat'`) or mirror (`'reflect'`) |
 | `units` | `'shape'` | `'shape'` measures points in fractions of each shape's box. `'local'` uses the graphics' local units. |
+| `range` | `[0, 1]` | The part of the ramp to use, before easing. Reversed ends reverse the colours. |
 
 OKLab is a perceptual space. A red-to-green ramp passes through yellow instead of a muddy brown,
 and lightness changes evenly. Use `'linear'` for light falloff and `'srgb'` to match CSS.
@@ -2733,6 +2742,16 @@ never overshoots the stop colours.
 
 With `units: 'shape'`, one gradient fits every shape it paints. With `units: 'local'`, one ramp
 spans many shapes, such as the bars of a chart or a row of pills.
+
+`range` splits one ramp across several shapes. A progress ring drawn as two half arcs keeps its
+colours fixed while it grows. `sweepDirection: 'shape'` on a `conic()` keeps the size of an
+explicit `sweep` and takes its sign from the arc.
+
+```ts
+const stops = [0xff375f, 0xffd60a, 0x30d158];
+const first = conic(stops, { range: [0, 0.5], sweep: Math.PI, sweepDirection: 'shape' });
+const second = conic(stops, { range: [0.5, 1], sweep: Math.PI, sweepDirection: 'shape' });
+```
 
 ### Mesh gradients
 
@@ -4505,13 +4524,15 @@ new ConicGradient(options: ConicGradientOptions): ConicGradient;
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-|  `center` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Centre of the ramp. | - | [packages/pixi-silk/src/gradient.ts:358](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L358) |
-|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
-|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
-|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:147](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L147) |
-|  `startAngle?` | `public` | `number` | Angle where the ramp starts. Unset follows the arc, or 12 o'clock for other shapes. | - | [packages/pixi-silk/src/gradient.ts:360](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L360) |
-|  `sweep?` | `public` | `number` | Angular length of the ramp. Unset follows the arc, or a full turn for other shapes. | - | [packages/pixi-silk/src/gradient.ts:362](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L362) |
-|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `center` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Centre of the ramp. | - | [packages/pixi-silk/src/gradient.ts:370](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L370) |
+|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
+|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:155](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L155) |
+|  `range` | `readonly` | readonly \[`number`, `number`\] | Portion of the colour ramp sampled before easing. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`range`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#range) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
+|  `startAngle?` | `public` | `number` | Angle where the ramp starts. Unset follows the arc, or 12 o'clock for other shapes. | - | [packages/pixi-silk/src/gradient.ts:372](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L372) |
+|  `sweep?` | `public` | `number` | Angular length of the ramp. Unset follows the arc, or a full turn for other shapes. | - | [packages/pixi-silk/src/gradient.ts:374](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L374) |
+|  `sweepDirection` | `public` | `"shape"` \| `"fixed"` | Whether an explicit sweep keeps its sign or follows the painted arc's direction. | - | [packages/pixi-silk/src/gradient.ts:376](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L376) |
+|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:157](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L157) |
 
 ## Gradient (Class, `pixi-silk`)
 
@@ -4558,10 +4579,11 @@ new Gradient(options: GradientOptions): Gradient;
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
-|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
-|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [packages/pixi-silk/src/gradient.ts:147](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L147) |
-|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
+|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [packages/pixi-silk/src/gradient.ts:155](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L155) |
+|  `range` | `readonly` | readonly \[`number`, `number`\] | Portion of the colour ramp sampled before easing. | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
+|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [packages/pixi-silk/src/gradient.ts:157](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L157) |
 
 ## LinearGradient (Class, `pixi-silk`)
 
@@ -4603,12 +4625,13 @@ new LinearGradient(options: LinearGradientOptions): LinearGradient;
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
-|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
-|  `from` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Start point. | - | [packages/pixi-silk/src/gradient.ts:278](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L278) |
-|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:147](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L147) |
-|  `to` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | End point. | - | [packages/pixi-silk/src/gradient.ts:280](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L280) |
-|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
+|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:155](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L155) |
+|  `from` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Start point. | - | [packages/pixi-silk/src/gradient.ts:288](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L288) |
+|  `range` | `readonly` | readonly \[`number`, `number`\] | Portion of the colour ramp sampled before easing. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`range`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#range) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
+|  `to` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | End point. | - | [packages/pixi-silk/src/gradient.ts:290](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L290) |
+|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:157](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L157) |
 
 ## MeshGradient (Class, `pixi-silk`)
 
@@ -4661,14 +4684,15 @@ new MeshGradient(
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-|  `cols` | `readonly` | `number` | Columns of control colours. | - | [packages/pixi-silk/src/gradient.ts:492](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L492) |
-|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
-|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
-|  `from` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Top-left corner of the grid. | - | [packages/pixi-silk/src/gradient.ts:496](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L496) |
-|  `rows` | `readonly` | `number` | Rows of control colours. | - | [packages/pixi-silk/src/gradient.ts:494](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L494) |
-|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:147](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L147) |
-|  `to` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Bottom-right corner of the grid. | - | [packages/pixi-silk/src/gradient.ts:498](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L498) |
-|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `cols` | `readonly` | `number` | Columns of control colours. | - | [packages/pixi-silk/src/gradient.ts:512](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L512) |
+|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
+|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:155](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L155) |
+|  `from` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Top-left corner of the grid. | - | [packages/pixi-silk/src/gradient.ts:516](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L516) |
+|  `range` | `readonly` | readonly \[`number`, `number`\] | Portion of the colour ramp sampled before easing. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`range`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#range) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `rows` | `readonly` | `number` | Rows of control colours. | - | [packages/pixi-silk/src/gradient.ts:514](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L514) |
+|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
+|  `to` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Bottom-right corner of the grid. | - | [packages/pixi-silk/src/gradient.ts:518](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L518) |
+|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:157](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L157) |
 
 ## PathGradient (Class, `pixi-silk`)
 
@@ -4710,10 +4734,11 @@ new PathGradient(options: GradientOptions): PathGradient;
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
-|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
-|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:147](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L147) |
-|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
+|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:155](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L155) |
+|  `range` | `readonly` | readonly \[`number`, `number`\] | Portion of the colour ramp sampled before easing. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`range`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#range) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
+|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:157](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L157) |
 
 ## RadialGradient (Class, `pixi-silk`)
 
@@ -4755,13 +4780,14 @@ new RadialGradient(options: RadialGradientOptions): RadialGradient;
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-|  `center` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Centre of the ramp. | - | [packages/pixi-silk/src/gradient.ts:315](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L315) |
-|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
-|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
-|  `innerRadius` | `public` | `number` | Radius where the ramp starts. | - | [packages/pixi-silk/src/gradient.ts:319](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L319) |
-|  `radius` | `public` | `number` | Radius where the ramp ends. | - | [packages/pixi-silk/src/gradient.ts:317](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L317) |
-|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:147](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L147) |
-|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `center` | `public` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Centre of the ramp. | - | [packages/pixi-silk/src/gradient.ts:325](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L325) |
+|  `easing` | `readonly` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`easing`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#easing) | [packages/pixi-silk/src/gradient.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L151) |
+|  `extend` | `readonly` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`extend`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#extend) | [packages/pixi-silk/src/gradient.ts:155](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L155) |
+|  `innerRadius` | `public` | `number` | Radius where the ramp starts. | - | [packages/pixi-silk/src/gradient.ts:329](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L329) |
+|  `radius` | `public` | `number` | Radius where the ramp ends. | - | [packages/pixi-silk/src/gradient.ts:327](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L327) |
+|  `range` | `readonly` | readonly \[`number`, `number`\] | Portion of the colour ramp sampled before easing. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`range`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#range) | [packages/pixi-silk/src/gradient.ts:153](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L153) |
+|  `space` | `readonly` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`space`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#space) | [packages/pixi-silk/src/gradient.ts:149](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L149) |
+|  `units` | `readonly` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii. | [`Gradient`](https://pixi-silk.schmooky.dev/api/classes/Gradient/).[`units`](https://pixi-silk.schmooky.dev/api/classes/Gradient/#units) | [packages/pixi-silk/src/gradient.ts:157](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L157) |
 
 ## Spring (Class, `pixi-silk`)
 
@@ -4919,7 +4945,9 @@ function conic(stops: StopInput[], options?: Omit<ConicGradientOptions, "stops">
 ```
 
 Conic (angular) gradient. On arcs and sectors it spans the arc by default, so a ring's ramp
-always runs from its start cap to its end cap.
+runs from its start cap to its end cap. Short round arcs ease out of the first stop
+over one cap diameter. This applies to padded ramps aligned
+with the arc. Independently positioned gradients keep their angular mapping.
 
 ### Parameters
 
@@ -6465,8 +6493,8 @@ Options of `area()`: monotone smoothing of the series and its sample spacing.
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-|  `smooth?` | `false` \| `"monotone"` | `monotone` draws a smooth curve through the points that never overshoots. Default false. | [packages/pixi-silk/src/SilkGraphics.ts:183](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L183) |
-|  `step?` | `number` | Sample spacing for smoothing, local units. Default 2. | [packages/pixi-silk/src/SilkGraphics.ts:185](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L185) |
+|  `smooth?` | `false` \| `"monotone"` | `monotone` draws a smooth curve through the points that never overshoots. Default false. | [packages/pixi-silk/src/SilkGraphics.ts:185](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L185) |
+|  `step?` | `number` | Sample spacing for smoothing, local units. Default 2. | [packages/pixi-silk/src/SilkGraphics.ts:187](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L187) |
 
 ## ConicGradientOptions (Interface, `pixi-silk`)
 
@@ -6486,14 +6514,16 @@ Options of [conic](https://pixi-silk.schmooky.dev/api/functions/conic/): stops p
 
 | Property | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-|  `center?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Default `[0.5, 0.5]`. | - | [packages/pixi-silk/src/gradient.ts:343](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L343) |
+|  `center?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Default `[0.5, 0.5]`. | - | [packages/pixi-silk/src/gradient.ts:353](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L353) |
 |  `easing?` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. Default `linear`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`easing`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#easing) | [packages/pixi-silk/src/gradient.ts:45](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L45) |
-|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`extend`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#extend) | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
+|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`extend`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#extend) | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `range?` | \[`number`, `number`\] | Portion of the colour ramp to sample, before easing. Endpoints are clamped to 0..1. Non-finite values reset to `[0, 1]`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`range`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#range) | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
 |  `space?` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. OKLab keeps hue and lightness perceptually even. Default `oklab`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`space`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#space) | [packages/pixi-silk/src/gradient.ts:43](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L43) |
-|  `startAngle?` | `number` | Angle (radians, y-down so positive is clockwise) where the ramp starts. Defaults to the arc start for arcs/sectors, otherwise 12 o'clock. | - | [packages/pixi-silk/src/gradient.ts:348](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L348) |
+|  `startAngle?` | `number` | Angle (radians, y-down so positive is clockwise) where the ramp starts. Defaults to the arc start for arcs/sectors, otherwise 12 o'clock. | - | [packages/pixi-silk/src/gradient.ts:358](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L358) |
 |  `stops` | [`StopInput`](https://pixi-silk.schmooky.dev/api/types/StopInput/)[] | Colour stops. Bare colours are spread evenly. See [StopInput](https://pixi-silk.schmooky.dev/api/types/StopInput/). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`stops`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#stops) | [packages/pixi-silk/src/gradient.ts:41](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L41) |
-|  `sweep?` | `number` | Angular length of the ramp. Defaults to the arc sweep for arcs/sectors, otherwise a full turn. | - | [packages/pixi-silk/src/gradient.ts:350](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L350) |
-|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`units`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#units) | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `sweep?` | `number` | Angular length of the ramp. Defaults to the arc sweep for arcs/sectors, otherwise a full turn. | - | [packages/pixi-silk/src/gradient.ts:360](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L360) |
+|  `sweepDirection?` | `"shape"` \| `"fixed"` | With an explicit sweep, `shape` uses its magnitude and the arc's direction. Default `fixed` preserves its sign. | - | [packages/pixi-silk/src/gradient.ts:362](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L362) |
+|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`units`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#units) | [packages/pixi-silk/src/gradient.ts:51](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L51) |
 
 ## FrameGate (Interface, `pixi-silk`)
 
@@ -6577,10 +6607,11 @@ Options shared by every gradient: colour stops, interpolation space, easing, ext
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
 |  `easing?` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. Default `linear`. | [packages/pixi-silk/src/gradient.ts:45](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L45) |
-|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
+|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `range?` | \[`number`, `number`\] | Portion of the colour ramp to sample, before easing. Endpoints are clamped to 0..1. Non-finite values reset to `[0, 1]`. | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
 |  `space?` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. OKLab keeps hue and lightness perceptually even. Default `oklab`. | [packages/pixi-silk/src/gradient.ts:43](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L43) |
 |  `stops` | [`StopInput`](https://pixi-silk.schmooky.dev/api/types/StopInput/)[] | Colour stops. Bare colours are spread evenly. See [StopInput](https://pixi-silk.schmooky.dev/api/types/StopInput/). | [packages/pixi-silk/src/gradient.ts:41](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L41) |
-|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [packages/pixi-silk/src/gradient.ts:51](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L51) |
 
 ## InnerShadow (Interface, `pixi-silk`)
 
@@ -6624,12 +6655,13 @@ Options of [linear](https://pixi-silk.schmooky.dev/api/functions/linear/): stops
 | Property | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
 |  `easing?` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. Default `linear`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`easing`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#easing) | [packages/pixi-silk/src/gradient.ts:45](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L45) |
-|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`extend`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#extend) | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
-|  `from?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Start point. Default `[0, 0]` (top). | - | [packages/pixi-silk/src/gradient.ts:268](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L268) |
+|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`extend`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#extend) | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `from?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Start point. Default `[0, 0]` (top). | - | [packages/pixi-silk/src/gradient.ts:278](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L278) |
+|  `range?` | \[`number`, `number`\] | Portion of the colour ramp to sample, before easing. Endpoints are clamped to 0..1. Non-finite values reset to `[0, 1]`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`range`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#range) | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
 |  `space?` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. OKLab keeps hue and lightness perceptually even. Default `oklab`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`space`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#space) | [packages/pixi-silk/src/gradient.ts:43](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L43) |
 |  `stops` | [`StopInput`](https://pixi-silk.schmooky.dev/api/types/StopInput/)[] | Colour stops. Bare colours are spread evenly. See [StopInput](https://pixi-silk.schmooky.dev/api/types/StopInput/). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`stops`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#stops) | [packages/pixi-silk/src/gradient.ts:41](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L41) |
-|  `to?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | End point. Default `[0, 1]` (bottom). | - | [packages/pixi-silk/src/gradient.ts:270](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L270) |
-|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`units`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#units) | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `to?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | End point. Default `[0, 1]` (bottom). | - | [packages/pixi-silk/src/gradient.ts:280](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L280) |
+|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`units`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#units) | [packages/pixi-silk/src/gradient.ts:51](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L51) |
 
 ## LowEnd (Interface, `pixi-silk`)
 
@@ -6692,10 +6724,10 @@ Options of [mesh](https://pixi-silk.schmooky.dev/api/functions/mesh/): where the
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-|  `from?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Top-left corner of the grid. Default `[0, 0]`. | [packages/pixi-silk/src/gradient.ts:437](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L437) |
-|  `space?` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. Default `oklab`. | [packages/pixi-silk/src/gradient.ts:443](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L443) |
-|  `to?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Bottom-right corner of the grid. Default `[1, 1]`. | [packages/pixi-silk/src/gradient.ts:439](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L439) |
-|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | `shape` (default): fractions of each painted shape's box. `local`: the graphics' local units. | [packages/pixi-silk/src/gradient.ts:441](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L441) |
+|  `from?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Top-left corner of the grid. Default `[0, 0]`. | [packages/pixi-silk/src/gradient.ts:457](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L457) |
+|  `space?` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. Default `oklab`. | [packages/pixi-silk/src/gradient.ts:463](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L463) |
+|  `to?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Bottom-right corner of the grid. Default `[1, 1]`. | [packages/pixi-silk/src/gradient.ts:459](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L459) |
+|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | `shape` (default): fractions of each painted shape's box. `local`: the graphics' local units. | [packages/pixi-silk/src/gradient.ts:461](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L461) |
 
 ## PolylineOptions (Interface, `pixi-silk`)
 
@@ -6711,9 +6743,9 @@ Options of `polyline()`: closed loops and monotone or Catmull-Rom smoothing of t
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-|  `closed?` | `boolean` | Connect the last point back to the first. Default false. | [packages/pixi-silk/src/SilkGraphics.ts:173](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L173) |
-|  `smooth?` | `false` \| `"monotone"` \| `"catmull"` | Resample through a smooth curve. `monotone` never overshoots (charts), `catmull` for free paths. | [packages/pixi-silk/src/SilkGraphics.ts:175](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L175) |
-|  `step?` | `number` | Sample spacing for smoothing, local units. Default 2. | [packages/pixi-silk/src/SilkGraphics.ts:177](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L177) |
+|  `closed?` | `boolean` | Connect the last point back to the first. Default false. | [packages/pixi-silk/src/SilkGraphics.ts:175](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L175) |
+|  `smooth?` | `false` \| `"monotone"` \| `"catmull"` | Resample through a smooth curve. `monotone` never overshoots (charts), `catmull` for free paths. | [packages/pixi-silk/src/SilkGraphics.ts:177](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L177) |
+|  `step?` | `number` | Sample spacing for smoothing, local units. Default 2. | [packages/pixi-silk/src/SilkGraphics.ts:179](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L179) |
 
 ## ProgressiveBlur (Interface, `pixi-silk`)
 
@@ -6752,14 +6784,15 @@ Options of [radial](https://pixi-silk.schmooky.dev/api/functions/radial/): stops
 
 | Property | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-|  `center?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Default `[0.5, 0.5]`. | - | [packages/pixi-silk/src/gradient.ts:303](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L303) |
+|  `center?` | [`Vec2`](https://pixi-silk.schmooky.dev/api/types/Vec2/) | Default `[0.5, 0.5]`. | - | [packages/pixi-silk/src/gradient.ts:313](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L313) |
 |  `easing?` | [`Easing`](https://pixi-silk.schmooky.dev/api/types/Easing/) | How the ramp moves between stops. Default `linear`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`easing`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#easing) | [packages/pixi-silk/src/gradient.ts:45](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L45) |
-|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`extend`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#extend) | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
-|  `innerRadius?` | `number` | Radius where the ramp starts. Default `0`. | - | [packages/pixi-silk/src/gradient.ts:307](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L307) |
-|  `radius?` | `number` | Outer radius. In shape units it is a fraction of the larger side. Default `0.5`. | - | [packages/pixi-silk/src/gradient.ts:305](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L305) |
+|  `extend?` | [`ExtendMode`](https://pixi-silk.schmooky.dev/api/types/ExtendMode/) | What the gradient does outside 0..1. Default `pad`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`extend`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#extend) | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `innerRadius?` | `number` | Radius where the ramp starts. Default `0`. | - | [packages/pixi-silk/src/gradient.ts:317](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L317) |
+|  `radius?` | `number` | Outer radius. In shape units it is a fraction of the larger side. Default `0.5`. | - | [packages/pixi-silk/src/gradient.ts:315](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L315) |
+|  `range?` | \[`number`, `number`\] | Portion of the colour ramp to sample, before easing. Endpoints are clamped to 0..1. Non-finite values reset to `[0, 1]`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`range`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#range) | [packages/pixi-silk/src/gradient.ts:47](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L47) |
 |  `space?` | [`ColorSpace`](https://pixi-silk.schmooky.dev/api/types/ColorSpace/) | Interpolation space. OKLab keeps hue and lightness perceptually even. Default `oklab`. | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`space`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#space) | [packages/pixi-silk/src/gradient.ts:43](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L43) |
 |  `stops` | [`StopInput`](https://pixi-silk.schmooky.dev/api/types/StopInput/)[] | Colour stops. Bare colours are spread evenly. See [StopInput](https://pixi-silk.schmooky.dev/api/types/StopInput/). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`stops`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#stops) | [packages/pixi-silk/src/gradient.ts:41](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L41) |
-|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`units`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#units) | [packages/pixi-silk/src/gradient.ts:49](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L49) |
+|  `units?` | [`GradientUnits`](https://pixi-silk.schmooky.dev/api/types/GradientUnits/) | Coordinates of the gradient's points and radii: each shape's box (`shape`, default) or local units (`local`). | [`GradientOptions`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/).[`units`](https://pixi-silk.schmooky.dev/api/interfaces/GradientOptions/#units) | [packages/pixi-silk/src/gradient.ts:51](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/gradient.ts#L51) |
 
 ## RenderOnDemandOptions (Interface, `pixi-silk`)
 
@@ -6872,11 +6905,11 @@ Per-object rendering settings of a [SilkGraphics](https://pixi-silk.schmooky.dev
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-|  `aaWidth?` | `number` | AA ramp width in device pixels. 1 = crisp box filter. Default 1. | [packages/pixi-silk/src/SilkGraphics.ts:193](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L193) |
-|  `batch?` | `boolean` | Set false to keep this object out of batches: it gets a draw call of its own. Only matters after `enableSilkBatching()`. Default true. | [packages/pixi-silk/src/SilkGraphics.ts:202](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L202) |
-|  `dither?` | `number` | Dither amplitude in 8-bit steps (0 disables). Applied to gradients and blurs only. Default 1. | [packages/pixi-silk/src/SilkGraphics.ts:191](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L191) |
-|  `label?` | `string` | Pixi label of the object, for debugging. Default `SilkGraphics`. | [packages/pixi-silk/src/SilkGraphics.ts:197](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L197) |
-|  `minStrokePx?` | `number` | Strokes thinner than this (device px) keep this width and fade instead. Default 1. | [packages/pixi-silk/src/SilkGraphics.ts:195](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L195) |
+|  `aaWidth?` | `number` | AA ramp width in device pixels. 1 = crisp box filter. Default 1. | [packages/pixi-silk/src/SilkGraphics.ts:195](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L195) |
+|  `batch?` | `boolean` | Set false to keep this object out of batches: it gets a draw call of its own. Only matters after `enableSilkBatching()`. Default true. | [packages/pixi-silk/src/SilkGraphics.ts:204](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L204) |
+|  `dither?` | `number` | Dither amplitude in 8-bit steps (0 disables). Applied to gradients and blurs only. Default 1. | [packages/pixi-silk/src/SilkGraphics.ts:193](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L193) |
+|  `label?` | `string` | Pixi label of the object, for debugging. Default `SilkGraphics`. | [packages/pixi-silk/src/SilkGraphics.ts:199](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L199) |
+|  `minStrokePx?` | `number` | Strokes thinner than this (device px) keep this width and fade instead. Default 1. | [packages/pixi-silk/src/SilkGraphics.ts:197](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/SilkGraphics.ts#L197) |
 
 ## ColorSpace (Type, `pixi-silk`)
 
