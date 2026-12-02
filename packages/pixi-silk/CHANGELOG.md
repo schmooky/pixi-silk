@@ -1,5 +1,11 @@
 # pixi-silk
 
+## 1.4.1
+
+### Patch Changes
+
+- `pixi-silk/webgl1` loads on Safari before 16.4 again. The GLSL ES 1.00 check used a regex lookbehind. Those versions reject it at parse time, so the module and the app that imports it failed to load on iOS 15 and 16.0 to 16.3. The check now finds a bitwise `&` without a lookbehind, and a test keeps lookbehind out of the source.
+
 ## 1.4.0
 
 ### Minor Changes

@@ -203,9 +203,11 @@ export function toGlsl100(src: string, stage: 'vertex' | 'fragment', options: Gl
         src = `precision highp float;\n#extension GL_OES_standard_derivatives : enable\n${src}`;
     }
 
-    const left = src.match(
-        /#version|\btexelFetch\(|\btextureSize\(|\btextureLod\(|\bflat\b|\s%\s|>>|<<|(?<!&)&(?!&)|^(in|out) /m,
-    );
+    // no lookbehind here: Safari before 16.4 rejects it at parse time and the whole module fails
+    // to load. A '&' left after removing every '&&' is a bitwise and.
+    const left =
+        src.match(/#version|\btexelFetch\(|\btextureSize\(|\btextureLod\(|\bflat\b|\s%\s|>>|<<|^(in|out) /m) ??
+        src.replace(/&&/g, '').match(/&/);
 
     if (left) throw new Error(`pixi-silk/webgl1: '${left[0].trim()}' has no GLSL ES 1.00 rewrite`);
 
