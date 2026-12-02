@@ -54,6 +54,12 @@ for (const file of html) {
         .replace(/index\.html$/, '')}`;
     const page = rel;
     const doc = fs.readFileSync(file, 'utf8');
+
+    // redirect stubs for moved URLs (astro.config.mjs `redirects`) and Studio's preview frame are not pages
+    if (/<meta http-equiv="refresh"/i.test(doc) || rel === '/studio/run/') {
+        noindexed.add(rel);
+        continue;
+    }
     const isLab = /^\/lab\/\d/.test(rel);
     const robots = doc.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? '';
     const indexable = !/noindex/.test(robots) && rel !== '/404.html';
@@ -150,6 +156,8 @@ const llms = fs.readFileSync(path.join(DIST, 'llms.txt'), 'utf8');
 for (const f of html.filter((f) => /[\\/]docs[\\/][^\\/]+[\\/]index\.html$/.test(f))) {
     const p = `/${path.relative(DIST, path.dirname(f)).replace(/\\/g, '/')}/`;
 
+    // redirect stubs of moved docs pages have no twin and no llms.txt entry
+    if (noindexed.has(p)) continue;
     if (!llms.includes(`${SITE_URL}${p}`)) err('/llms.txt', `missing ${p}`);
     if (!fs.existsSync(path.join(DIST, `${p.slice(0, -1)}.md`))) err(p, 'missing Markdown twin');
 }

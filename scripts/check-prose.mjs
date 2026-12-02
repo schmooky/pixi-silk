@@ -22,6 +22,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const SCOPE = [
     'README.md',
     'CONTRIBUTING.md',
+    'AGENTS.md',
+    'docs',
+    'packages/pixi-silk/skills',
     '.changeset',
     '.github',
     'scripts',
@@ -29,6 +32,10 @@ const SCOPE = [
     'packages/pixi-silk/build',
     'packages/pixi-silk/tests',
     'packages/pixi-silk/CHANGELOG.md',
+    'packages/compiler/src',
+    'packages/compiler/scripts',
+    'packages/compiler/tests',
+    'packages/compiler/preview',
     'apps/site/src',
     'apps/site/scripts',
     'apps/site/public/search.js',
@@ -39,7 +46,7 @@ const SKIP = [
     /(^|\/)dist\//,
     /^apps\/site\/src\/pages\/api\//,
     /^apps\/site\/src\/generated\//,
-    /^apps\/site\/src\/lab\/_(sheets|widgets)\//,
+    /^apps\/site\/src\/lab\/_(sheets|widgets|cards)\//,
     /^apps\/site\/src\/og\/fonts\//,
     /^scripts\/check-prose\.mjs$/,
 ];
@@ -142,6 +149,13 @@ function walk(path) {
     if (statSync(path).isDirectory()) return readdirSync(path).flatMap((name) => walk(join(path, name)));
 
     return EXTENSIONS.has(extname(path)) ? [path] : [];
+}
+
+/** Line number of the frontmatter `description:` field, or 0. */
+function descriptionLine(text) {
+    const i = text.split('\n').findIndex((l) => l.startsWith('description:'));
+
+    return i + 1;
 }
 
 /** Markdown prose fragments (paragraphs, list items, table cells) with their line numbers; code removed. */
@@ -260,7 +274,10 @@ for (const file of files) {
     });
 
     const fragments = isDoc
-        ? markdownProse(text).map((f) => ({ ...f, text: readable(f.text), prose: true }))
+        ? markdownProse(text)
+              // an agent skill's description is a trigger list for the agent, not prose: punctuation rules only
+              .filter((f) => !(file.endsWith('SKILL.md') && f.line === descriptionLine(text)))
+              .map((f) => ({ ...f, text: readable(f.text), prose: true }))
         : sourceText(text, ext === '.astro' || ext === '.tsx').flatMap((p) => {
               const line = lineAt(text, p.index);
 
@@ -296,6 +313,23 @@ for (const file of files) {
     }
 }
 
+// The lab's design reproductions keep their reference text as it is, except for dot separators:
+// labels like "Body fat \u00b7 trend" read as generated filler, so they are banned there too.
+const DESIGN = join(root, 'apps/site/src/lab');
+const designFiles = ['_sheets', '_widgets', '_cards'].flatMap((d) =>
+    existsSync(join(DESIGN, d)) ? readdirSync(join(DESIGN, d)).map((f) => join(DESIGN, d, f)) : [],
+);
+
+for (const file of designFiles) {
+    readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((l, i) => {
+            if (l.includes('prose-ignore')) return;
+            for (const ch of ['\u00b7', '\u2022'])
+                if (l.includes(ch)) report(file, i + 1, `"${ch}": ${TYPOGRAPHY[ch]}`);
+        });
+}
+
 for (const p of problems) console.log(p);
-console.log(`check-prose: ${files.length} files, ${problems.length} problems`);
+console.log(`check-prose: ${files.length + designFiles.length} files, ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);

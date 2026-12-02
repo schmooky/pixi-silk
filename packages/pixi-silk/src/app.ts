@@ -1,18 +1,19 @@
-import { Application, type ApplicationOptions, Filter } from 'pixi.js';
+import { Application, type ApplicationOptions, Filter, type Renderer, type WebGLRenderer } from 'pixi.js';
 
 /** Options of {@link createSilkApp}: Pixi application options plus the element to fill, DPR limits and touch behaviour. */
 export interface SilkAppOptions extends Partial<ApplicationOptions> {
-    /** Element the canvas fills (it must have a size). */
+    /** Element the canvas is appended to and fills. Give it a size in CSS, or the canvas is 1x1. */
     parent: HTMLElement;
-    /** Upper bound for the resolution (DPR). Default 3. */
+    /** Upper bound for the resolution when it follows devicePixelRatio. Default 3. */
     maxResolution?: number;
-    /** Force a resolution instead of following devicePixelRatio. */
+    /** Fixed resolution instead of devicePixelRatio, capped at 16. `maxResolution` does not apply. */
     fixedResolution?: number;
-    /** Called after every size / resolution change with the size in CSS pixels. */
+    /** Called after every size or resolution change, with the size in CSS pixels and the resolution. */
     onResize?: (width: number, height: number, resolution: number) => void;
     /**
-     * Pixi filters render at resolution 1 by default, which blurs everything behind a filter
-     * on retina screens. When true (default) new filters inherit the renderer resolution.
+     * Pixi filters render at resolution 1 by default, which blurs everything behind a filter on
+     * high-DPR screens. When true (default), new filters inherit the renderer resolution. It sets
+     * the global `Filter.defaultOptions.resolution`, so it affects every Pixi app on the page.
      */
     inheritFilterResolution?: boolean;
     /**
@@ -21,6 +22,20 @@ export interface SilkAppOptions extends Partial<ApplicationOptions> {
      * Pixi. Use `none` for canvases that handle drags themselves.
      */
     touchAction?: string;
+    /**
+     * Which renderer Pixi tries first. Default `'webgl'` (WebGL2). Pass `'webgpu'` to use WebGPU
+     * where the browser has it. Pixi falls back to WebGL2 when it does not, and the app retries on
+     * WebGL2 when WebGPU is offered but fails to start (it logs a warning). On WebGPU the app loads
+     * the WGSL shader from `pixi-silk/webgpu` before it resolves, so SilkGraphics render on either.
+     */
+    preference?: ApplicationOptions['preference'];
+    /**
+     * Opt-in WebGL1 support: pass `enableWebGL1` from `pixi-silk/webgl1`. Pixi falls back to a
+     * WebGL1 context when the browser has no WebGL2, and the app then calls this function before
+     * it resolves. Without it, silk shapes draw nothing on WebGL1 and the app logs an error. The
+     * option takes the function rather than a flag, so apps that leave it out do not ship the code.
+     */
+    webgl1?: (renderer: Renderer) => unknown;
 }
 
 /** What {@link createSilkApp} returns: the Pixi application, its CSS size and resolution, and helpers to change or destroy it. */
@@ -31,23 +46,31 @@ export interface SilkApp {
     readonly width: number;
     /** Current height in CSS pixels. */
     readonly height: number;
-    /** Current renderer resolution (device pixels per CSS pixel). */
+    /** Current renderer resolution, in device pixels per CSS pixel. */
     readonly resolution: number;
-    /** Forces a resolution, for example to compare 1x and 2x. `null` returns to devicePixelRatio. */
+    /** Forces a resolution, for example to compare 1x and 2x, and resizes at once. `null` returns to devicePixelRatio. */
     setResolution(resolution: number | null): void;
-    /** Stops observers, destroys the stage and renderer and removes the canvas. Safe with several apps on a page. */
+    /** Stops observers and listeners, destroys the stage and renderer and removes the canvas. Safe with several apps on a page. */
     destroy(): void;
 }
 
 /**
- * Creates a Pixi application tuned for smooth vector output:
+ * Creates a Pixi application, appends its canvas to `parent` and keeps it sized to it.
  *
- * - WebGL2 and no MSAA (analytic AA does the job, MSAA would only cost bandwidth),
- * - backing store sized from `devicePixelContentBoxSize`, so every canvas pixel maps to
- *   exactly one device pixel even at fractional DPRs (1.25, 1.5, 2.625 ...) - no resampling blur,
- * - follows DPR changes (moving the window between displays, browser zoom),
- * - unrounded coordinates for sub-pixel smooth motion,
- * - filters that render at the screen resolution instead of 1x.
+ * It starts WebGL2 by default and WebGPU with `preference: 'webgpu'`. MSAA is off, since SilkGraphics
+ * anti-alias their own edges. The backing store is sized from `devicePixelContentBoxSize`, so each
+ * canvas pixel is one device pixel even at fractional DPRs such as 1.25 or 2.625. It follows DPR
+ * changes from browser zoom or a move to another display. Coordinates are not rounded, so motion
+ * stays sub-pixel smooth. Any other Pixi option you pass overrides these defaults.
+ *
+ * It also listens for `pointercancel` on `window`. Pixi ignores that event, so a touch the page
+ * takes over for a scroll would leave a drag running. The app ends it with `pointerupoutside`.
+ *
+ * @example
+ * ```ts
+ * const silk = await createSilkApp({ parent: document.getElementById('stage')!, background: 0x0b0b0d });
+ * silk.app.stage.addChild(new SilkGraphics().circle(100, 100, 40).fill(0x30d158));
+ * ```
  */
 export async function createSilkApp(options: SilkAppOptions): Promise<SilkApp> {
     const {
@@ -57,15 +80,14 @@ export async function createSilkApp(options: SilkAppOptions): Promise<SilkApp> {
         onResize,
         inheritFilterResolution = true,
         touchAction = 'pan-y pinch-zoom',
+        webgl1,
         ...rest
     } = options;
 
     if (inheritFilterResolution) Filter.defaultOptions.resolution = 'inherit';
-    const app = new Application();
     let forced: number | null = fixedResolution ?? null;
     const dpr = () => Math.min(forced ?? window.devicePixelRatio ?? 1, forced ? 16 : maxResolution);
-
-    await app.init({
+    const init: Partial<ApplicationOptions> = {
         preference: 'webgl',
         antialias: false,
         autoDensity: false,
@@ -75,7 +97,36 @@ export async function createSilkApp(options: SilkAppOptions): Promise<SilkApp> {
         height: Math.max(1, parent.clientHeight),
         powerPreference: 'high-performance',
         ...rest,
-    });
+    };
+    let app = new Application();
+
+    try {
+        await app.init(init);
+    } catch (error) {
+        // Pixi picks WebGPU when the browser offers an adapter, but the canvas context can still
+        // fail to start (a GPU process reset, a driver problem). Try WebGL2 once before giving up.
+        if (init.preference === 'webgl' || (Array.isArray(init.preference) && init.preference[0] === 'webgl')) {
+            throw error;
+        }
+        console.warn('pixi-silk: WebGPU failed to start, falling back to WebGL2.', error);
+        try {
+            app.destroy({ removeView: true });
+        } catch {
+            // the half-built app may have nothing to destroy
+        }
+        app = new Application();
+        await app.init({ ...init, preference: 'webgl' });
+    }
+
+    // the WGSL program is a separate chunk: WebGL2 apps never download it
+    if (app.renderer.name === 'webgpu') (await import('./webgpu')).enableWebGPU();
+    else if ((app.renderer as WebGLRenderer).context.webGLVersion === 1) {
+        if (webgl1) webgl1(app.renderer);
+        else
+            console.error(
+                "pixi-silk: Pixi started WebGL1. Pass { webgl1: enableWebGL1 } from 'pixi-silk/webgl1' to draw on it.",
+            );
+    }
 
     const canvas = app.canvas;
 
@@ -147,6 +198,18 @@ export async function createSilkApp(options: SilkAppOptions): Promise<SilkApp> {
 
     watchDpr();
 
+    // Pixi does not listen for pointercancel. When the page takes a touch over (a scroll or a
+    // pinch that touch-action leaves to it), drags on the canvas would never end: end them with
+    // the pointerup outside the canvas Pixi would have sent.
+    const events = app.renderer.events as unknown as { _onPointerUp?: (e: PointerEvent) => void };
+    // a pointercancel has button -1: Pixi finds the press by its button, so send 0
+    const onCancel = ({ pointerId, pointerType, isPrimary, clientX, clientY }: PointerEvent) =>
+        events._onPointerUp?.(
+            new PointerEvent('pointerup', { pointerId, pointerType, isPrimary, clientX, clientY, button: 0 }),
+        );
+
+    globalThis.addEventListener('pointercancel', onCancel, true);
+
     return {
         app,
         get width() {
@@ -165,6 +228,7 @@ export async function createSilkApp(options: SilkAppOptions): Promise<SilkApp> {
         destroy() {
             ro.disconnect();
             mq?.removeEventListener('change', onDprChange);
+            globalThis.removeEventListener('pointercancel', onCancel, true);
             // `{ removeView: true }`, not `true`: `true` also releases Pixi's process-global pools
             // (batchers, hashes), which breaks every other live application on the page
             app.destroy({ removeView: true }, { children: true });

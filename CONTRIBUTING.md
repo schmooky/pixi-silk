@@ -5,14 +5,14 @@ Thanks for helping! The repo is a pnpm workspace:
 | path | what |
 |---|---|
 | `packages/pixi-silk` | the library (published to npm): TypeScript built by tsdown into ESM, one file per module |
-| `apps/site` | docs site: Astro + React islands, MDX guides with live demos, TypeDoc API pages, lab |
+| `apps/site` | docs site: Astro + React islands, MDX guides with live demos and lab experiments, TypeDoc API pages |
 | `scripts` | release helpers and the screenshot / measurement tools |
 
 ## Setup
 
 ```bash
 pnpm install
-pnpm site:dev          # docs + lab at http://localhost:5178
+pnpm site:dev          # docs site at http://localhost:5178
 pnpm --filter pixi-silk test
 ```
 
@@ -31,6 +31,13 @@ pnpm lint && pnpm typecheck && pnpm --filter pixi-silk test && pnpm site:build
   typical imports of it to check what an app pays and that unused modules tree-shake away.
 - Rendering changes: check Safari too. `node scripts/check-pages.mjs http://127.0.0.1:5178 1280 800 --webkit`
   loads every page in WebKit and reports WebGL and console errors.
+- Shader changes: the GLSL program in `shader.ts` has a WGSL twin in `shader-wgsl.ts` (and the glass
+  filter one in `glass/glass-wgsl.ts`). Change both. `pnpm build && pnpm check:wgsl` compiles the
+  WGSL on a real WebGPU device. Add `?renderer=webgpu` to a docs URL to run its demos on WebGPU.
+- Pixel checks: `pnpm build && pnpm check:render` renders hard cases (self-crossing paths, fold-backs,
+  dash caps, shape operations, batching) in headless Chrome on WebGL2 and WebGPU. It checks for double
+  blending, dim pixels and exact coverage, and compares the two renderers. Add a case to
+  `scripts/render-cases.js` with every rendering fix.
 - Library changes need a changeset: `pnpm changeset` (patch = fix, minor = feature, major = breaking).
 - Commit messages follow Conventional Commits, for example `feat(gradient): add stop easing` or
   `fix(shader): clamp coverage`. commitlint checks them.
@@ -39,6 +46,30 @@ pnpm lint && pnpm typecheck && pnpm --filter pixi-silk test && pnpm site:build
 - Code samples in the docs are type-checked against the library source by `pnpm typecheck`. Mark a
   deliberate sketch with ` ```ts nocheck `.
 - New visual behaviour: add or extend a demo in `apps/site/src/demos` so the docs show it live.
+
+## Where docs go
+
+The docs are grouped into areas: Get started, Drawing, Paint, UI widgets, Editor UI, Examples,
+Rendering and Reference. `apps/site/src/content/nav.mjs` lists them and is the only file that says
+where a page belongs.
+
+- Each area is a module with an overview at `/docs/<area>/`. The overview tours the area feature by
+  feature: a short pitch, the page's first live demo, a link to the guide and the experiments that go
+  deeper. It ends with the area's links out and its FAQ answers. The docs sidebar shows one area at a
+  time, with a switcher above it.
+- A new page: add `<page>.mdx` to `apps/site/src/content/docs` and list its id under one area. Its URL is
+  `/docs/<page>/`, whichever area it is in, so moving a page between areas keeps its URL. Its first
+  `<Demo />` becomes its demo on the overview.
+- A lab experiment (`apps/site/src/lab/catalog.mjs`) belongs to the page it deepens: list its slug as
+  `{ page, lab: [...] }`. The page then ends with it, the sidebar nests it under the page, and the
+  experiment's back link and breadcrumbs lead to that page. There is no separate lab index.
+- An FAQ answer (`apps/site/src/content/faq.mjs`) names its area. The area overview shows it, and `/faq/`
+  groups the answers by area.
+- A new area: add an entry to `DOCS_AREAS` with an id, title, summary, intro and items. The overview,
+  the docs index, the footer, the sitemap, the Open Graph card and llms.txt pick it up. An area with no
+  pages and no links stays hidden until it has some.
+- The build fails when a page or an experiment is in no place or in two, or when a slug does not exist.
+- Moved URLs keep working through `redirects` in `apps/site/astro.config.mjs` (`/lab/` and `/showcase/`).
 
 ## Writing style
 
@@ -53,7 +84,8 @@ Docs, FAQ answers, UI text, JSDoc and changesets use plain, short English.
 - Bold only the one term a reader scans for. Keep numbers, API names and code exact.
 
 `scripts/check-prose.mjs` enforces the mechanical rules. The lab's reference-sheet widgets
-(`apps/site/src/lab/_sheets`, `_widgets`) reproduce design text as it is and are not checked.
+(`apps/site/src/lab/_sheets`, `_widgets`, `_cards`) reproduce design text as it is and are not checked,
+except for middle dots and bullets: write labels as plain words.
 Add `prose-ignore` to a line that must keep a symbol.
 
 ## Releasing

@@ -1,6 +1,6 @@
 {
   "name": "pixi-silk",
-  "version": "0.1.0",
+  "version": "1.4.1",
   "description": "Smooth vector graphics for PixiJS v8: analytic anti-aliased SDF primitives, squircles, arcs, polylines, dashes, OKLab gradients, glows and DPR-exact canvases, one draw call per object.",
   "type": "module",
   "sideEffects": false,
@@ -11,10 +11,208 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./signal": {
+      "types": "./dist/signal.d.ts",
+      "default": "./dist/signal.js"
+    },
+    "./selection": {
+      "types": "./dist/selection.d.ts",
+      "default": "./dist/selection.js"
+    },
+    "./history": {
+      "types": "./dist/history.d.ts",
+      "default": "./dist/history.js"
+    },
+    "./path": {
+      "types": "./dist/path.d.ts",
+      "default": "./dist/path.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
+    "./ui/radial": {
+      "types": "./dist/ui/RadialMenu.d.ts",
+      "default": "./dist/ui/RadialMenu.js"
+    },
+    "./ui/button": {
+      "types": "./dist/ui/SilkButton.d.ts",
+      "default": "./dist/ui/SilkButton.js"
+    },
+    "./ui/dock": {
+      "types": "./dist/ui/ButtonDock.d.ts",
+      "default": "./dist/ui/ButtonDock.js"
+    },
+    "./ui/gizmo": {
+      "types": "./dist/ui/gizmo.d.ts",
+      "default": "./dist/ui/gizmo.js"
+    },
+    "./ui/outline": {
+      "types": "./dist/ui/outline.d.ts",
+      "default": "./dist/ui/outline.js"
+    },
+    "./ui/pathgizmo": {
+      "types": "./dist/ui/pathgizmo.d.ts",
+      "default": "./dist/ui/pathgizmo.js"
+    },
+    "./ui/camera": {
+      "types": "./dist/ui/camera.d.ts",
+      "default": "./dist/ui/camera.js"
+    },
+    "./ui/measure": {
+      "types": "./dist/ui/measure.d.ts",
+      "default": "./dist/ui/measure.js"
+    },
+    "./ui/grid": {
+      "types": "./dist/ui/grid.d.ts",
+      "default": "./dist/ui/grid.js"
+    },
+    "./ui/ruler": {
+      "types": "./dist/ui/ruler.d.ts",
+      "default": "./dist/ui/ruler.js"
+    },
+    "./ui/guides": {
+      "types": "./dist/ui/guides.d.ts",
+      "default": "./dist/ui/guides.js"
+    },
+    "./ui/marquee": {
+      "types": "./dist/ui/marquee.d.ts",
+      "default": "./dist/ui/marquee.js"
+    },
+    "./ui/group": {
+      "types": "./dist/ui/group.d.ts",
+      "default": "./dist/ui/group.js"
+    },
+    "./ui/spacing": {
+      "types": "./dist/ui/spacing.d.ts",
+      "default": "./dist/ui/spacing.js"
+    },
+    "./ui/snap": {
+      "types": "./dist/ui/snap.d.ts",
+      "default": "./dist/ui/snap.js"
+    },
+    "./ui/color": {
+      "types": "./dist/ui/color.d.ts",
+      "default": "./dist/ui/color.js"
+    },
+    "./ui/halo": {
+      "types": "./dist/ui/halo.d.ts",
+      "default": "./dist/ui/halo.js"
+    },
+    "./ui/brush": {
+      "types": "./dist/ui/brush.d.ts",
+      "default": "./dist/ui/brush.js"
+    },
+    "./ui/modes": {
+      "types": "./dist/ui/modes.d.ts",
+      "default": "./dist/ui/modes.js"
+    },
+    "./ui/dial": {
+      "types": "./dist/ui/dial.d.ts",
+      "default": "./dist/ui/dial.js"
+    },
+    "./ui/timeline": {
+      "types": "./dist/ui/timeline.d.ts",
+      "default": "./dist/ui/timeline.js"
+    },
+    "./ui/odometer": {
+      "types": "./dist/ui/odometer.d.ts",
+      "default": "./dist/ui/odometer.js"
+    },
+    "./ui/gesture": {
+      "types": "./dist/ui/gesture.d.ts",
+      "default": "./dist/ui/gesture.js"
+    },
+    "./ui/arc": {
+      "types": "./dist/ui/arc.d.ts",
+      "default": "./dist/ui/arc.js"
+    },
+    "./ui/keys": {
+      "types": "./dist/ui/keys.d.ts",
+      "default": "./dist/ui/keys.js"
+    },
+    "./ui/pill": {
+      "types": "./dist/ui/pill.d.ts",
+      "default": "./dist/ui/pill.js"
+    },
+    "./ui/textedit": {
+      "types": "./dist/ui/textedit.d.ts",
+      "default": "./dist/ui/textedit.js"
+    },
+    "./ui/panel": {
+      "types": "./dist/ui/panel.d.ts",
+      "default": "./dist/ui/panel.js"
+    },
+    "./ui/layers": {
+      "types": "./dist/ui/layers.d.ts",
+      "default": "./dist/ui/layers.js"
+    },
+    "./ui/inspector": {
+      "types": "./dist/ui/inspector.d.ts",
+      "default": "./dist/ui/inspector.js"
+    },
+    "./ui/minimap": {
+      "types": "./dist/ui/minimap.d.ts",
+      "default": "./dist/ui/minimap.js"
+    },
+    "./glass": {
+      "types": "./dist/glass.d.ts",
+      "default": "./dist/glass.js"
+    },
+    "./glow": {
+      "types": "./dist/glow.d.ts",
+      "default": "./dist/glow.js"
+    },
+    "./webgpu": {
+      "types": "./dist/webgpu.d.ts",
+      "default": "./dist/webgpu.js"
+    },
+    "./webgl1": {
+      "types": "./dist/webgl1.d.ts",
+      "default": "./dist/webgl1.js"
+    },
+    "./text": {
+      "types": "./dist/text.d.ts",
+      "default": "./dist/text.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n.d.ts",
+      "default": "./dist/i18n.js"
+    },
+    "./i18n/pixi": {
+      "types": "./dist/i18n-pixi.d.ts",
+      "default": "./dist/i18n-pixi.js"
+    },
+    "./i18n/canvas": {
+      "types": "./dist/i18n-canvas.d.ts",
+      "default": "./dist/i18n-canvas.js"
+    },
+    "./i18n/shaper": {
+      "types": "./dist/i18n-shaper.d.ts",
+      "default": "./dist/i18n-shaper.js"
+    },
+    "./i18n/kb.wasm": "./dist/i18n/kb/kb.wasm",
+    "./text/bidi": {
+      "types": "./dist/text/bidi.d.ts",
+      "default": "./dist/text/bidi.js"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "default": "./dist/layout.js"
+    },
+    "./ui/blocks": {
+      "types": "./dist/ui/blocks.d.ts",
+      "default": "./dist/ui/blocks.js"
+    },
+    "./ui/layout": {
+      "types": "./dist/ui/layout.d.ts",
+      "default": "./dist/ui/layout.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "skills",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -24,8 +222,10 @@
   },
   "scripts": {
     "build": "tsdown",
+    "build:wasm": "sh wasm/build.sh",
     "test": "vitest run",
     "test:watch": "vitest",
+    "bench": "node bench/primitives.mjs",
     "typecheck": "tsc && tsc -p tsconfig.build.json",
     "prepack": "node ../../scripts/stage-package-files.mjs",
     "postpack": "node ../../scripts/stage-package-files.mjs --clean"
@@ -35,6 +235,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
+    "harfbuzzjs": "1.6.4",
     "pixi.js": "^8.21.0",
     "publint": "^0.3.24",
     "tsdown": "^0.23.0",
@@ -64,6 +265,7 @@
     "signed-distance-field",
     "shader",
     "webgl",
+    "webgpu",
     "squircle",
     "gradient",
     "oklab",
