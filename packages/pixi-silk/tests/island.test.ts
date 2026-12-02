@@ -468,3 +468,15 @@ describe('createRenderStats', () => {
         expect(lists.postrender.size).toBe(0);
     });
 });
+
+describe('island sources', () => {
+    it('call no Object.hasOwn, which Safari before 15.4 does not have', async () => {
+        const { readdirSync, readFileSync } = await import('node:fs');
+        const dir = new URL('../src/ui/island/', import.meta.url);
+        const calls = readdirSync(dir)
+            .filter((f) => f.endsWith('.ts'))
+            .filter((f) => /Object\.hasOwn\(/.test(readFileSync(new URL(f, dir), 'utf8')));
+
+        expect(calls).toEqual([]);
+    });
+});

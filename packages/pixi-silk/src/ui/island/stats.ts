@@ -30,14 +30,19 @@ const DRAWS_GPU = ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect']
 // one hook per target, shared by every RenderStats on it
 const hooks = new Map<object, { counters: Set<Counter>; undo: () => void }>();
 
+// not Object.hasOwn: Safari before 15.4 does not have it
+function ownKey(target: object, name: string): boolean {
+    // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn is missing before Safari 15.4
+    return Object.prototype.hasOwnProperty.call(target, name);
+}
+
 function hook(target: object, names: readonly string[], counter: Counter): () => void {
     let entry = hooks.get(target);
 
     if (!entry) {
         const counters = new Set<Counter>();
         const record = target as Record<string, unknown>;
-        // not Object.hasOwn: Safari before 15.4 does not have it
-        const saved = names.map((name) => [name, Object.hasOwn(record, name), record[name]] as const);
+        const saved = names.map((name) => [name, ownKey(record, name), record[name]] as const);
 
         for (const [name, , fn] of saved) {
             if (typeof fn !== 'function') continue;

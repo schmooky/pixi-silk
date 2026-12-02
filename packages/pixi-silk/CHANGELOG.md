@@ -1,5 +1,11 @@
 # pixi-silk
 
+## 1.5.1
+
+### Patch Changes
+
+- `createRenderStats` works on Safari before 15.4 again. It called `Object.hasOwn`, which those versions do not have.
+
 ## 1.5.0
 
 ### Minor Changes
