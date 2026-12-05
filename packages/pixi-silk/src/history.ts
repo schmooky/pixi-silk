@@ -1,3 +1,4 @@
+import { lastOf } from './compat';
 /**
  * Undo and redo for editors. Widgets talk to a {@link HistoryLike}, three methods any undo system
  * can provide. An app can keep its own store, such as a state library or a patch log.
@@ -141,15 +142,15 @@ export class History implements HistoryLike {
         const group = this._group;
 
         if (group) {
-            const last = group.commands.at(-1);
+            const last = lastOf(group.commands);
 
             if (!last?.merge?.(command, true)) group.commands.push(command);
             if (!group.label && command.label) group.label = command.label;
 
             return;
         }
-        const step = this._done.at(-1);
-        const last = step?.commands.at(-1);
+        const step = lastOf(this._done);
+        const last = step ? lastOf(step.commands) : undefined;
 
         this._undone = [];
         if (this._open && last?.merge?.(command, false)) {
@@ -286,8 +287,8 @@ export class History implements HistoryLike {
         batch(() => {
             this._sig.canUndo.set(this._done.length > 0);
             this._sig.canRedo.set(this._undone.length > 0);
-            this._sig.undoLabel.set(this._done.at(-1)?.label ?? null);
-            this._sig.redoLabel.set(this._undone.at(-1)?.label ?? null);
+            this._sig.undoLabel.set(lastOf(this._done)?.label ?? null);
+            this._sig.redoLabel.set(lastOf(this._undone)?.label ?? null);
         });
         for (const fn of [...this._listeners]) fn();
     }

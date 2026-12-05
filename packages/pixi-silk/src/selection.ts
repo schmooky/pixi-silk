@@ -1,3 +1,4 @@
+import { lastOf } from './compat';
 /**
  * A small selection store for editors: what is selected (in order), what is hovered and which
  * item is primary. It is built on the library's signals, has no visuals and works for any item
@@ -69,7 +70,7 @@ export class Selection<T = unknown> {
         const start = (options.items ?? []).filter(this._filter);
 
         this._items = signal<readonly T[]>(this.multiple ? start : start.slice(-1), sameList);
-        this._primary = signal<T | null>(this._items.value.at(-1) ?? null);
+        this._primary = signal<T | null>(lastOf(this._items.value) ?? null);
         this.state = { items: this._items, primary: this._primary, hovered: signal<T | null>(null) };
     }
 
@@ -170,9 +171,9 @@ export class Selection<T = unknown> {
         const removed = before.filter((v) => !next.includes(v));
         const keep = this._primary.value;
         // the last item picked becomes primary. Otherwise the primary item stays while it is selected
-        const chosen = mode === 'remove' ? undefined : picked.filter((v) => next.includes(v)).at(-1);
+        const chosen = mode === 'remove' ? undefined : lastOf(picked.filter((v) => next.includes(v)));
         const primary =
-            chosen !== undefined ? chosen : keep !== null && next.includes(keep) ? keep : (next.at(-1) ?? null);
+            chosen !== undefined ? chosen : keep !== null && next.includes(keep) ? keep : (lastOf(next) ?? null);
 
         if (sameList(before, next) && primary === keep) return this;
         this._items.set(next);

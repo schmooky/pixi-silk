@@ -1,3 +1,4 @@
+import { hasOwn } from '../compat';
 import {
     type BidiClass,
     hasRtl,
@@ -381,7 +382,7 @@ export function layoutText(text: string, options: LayoutOptions, measure: TextMe
         let t = p;
 
         // {name} tokens of listed inline objects become one box each
-        for (const tok of inlineTokens(para, (n) => Object.hasOwn(inlines, n))) {
+        for (const tok of inlineTokens(para, (n) => hasOwn(inlines, n))) {
             addText(t, p + tok.start);
             t = p + tok.end;
             units.push({

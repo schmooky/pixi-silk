@@ -138,6 +138,13 @@ describe('GLSL ES 1.00 conversion', () => {
         expect(found).toEqual([]);
     });
 
+    it('calls no Object.hasOwn or Array .at(), which Safari before 15.4 does not have', () => {
+        const dir = fileURLToPath(new URL('../src', import.meta.url));
+        const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'));
+        const found = files.filter((f) => /Object\.hasOwn\(|\.at\(/.test(readFileSync(join(dir, f), 'utf8')));
+        expect(found).toEqual([]);
+    });
+
     it('throws when a patch no longer matches', () => {
         expect(() => toGlsl100('uniform float u;', 'vertex', { patches: [{ find: 'gone', replace: '' }] })).toThrow(
             /no longer matches/,
