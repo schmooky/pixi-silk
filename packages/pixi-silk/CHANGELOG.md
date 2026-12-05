@@ -1,5 +1,11 @@
 # pixi-silk
 
+## 1.5.2
+
+### Patch Changes
+
+- Replace `Object.hasOwn` and `Array.prototype.at` with small helpers. Safari before 15.4 lacks both, so text layout, text editing, history, selection and scroll views threw there.
+
 ## 1.5.1
 
 ### Patch Changes

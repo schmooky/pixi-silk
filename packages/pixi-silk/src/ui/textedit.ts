@@ -9,6 +9,7 @@ import {
     Rectangle,
     type Ticker,
 } from 'pixi.js';
+import { hasOwn } from '../compat';
 import { type Command, History, type HistoryLike } from '../history';
 import { damp, Spring } from '../motion';
 import { SilkGraphics } from '../SilkGraphics';
@@ -851,7 +852,7 @@ export class TextEditor extends Container {
 
     private _stopsFor(): void {
         // an inline object token is one step: no stops inside its braces
-        const tokens = inlineTokens(this._text, (n) => Object.hasOwn(this._placer.defs, n));
+        const tokens = inlineTokens(this._text, (n) => hasOwn(this._placer.defs, n));
 
         this._stops = graphemeStops(this._text).filter((o) => !tokens.some((t) => o > t.start && o < t.end));
         this._stopSet = new Set(this._stops);

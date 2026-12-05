@@ -6,6 +6,7 @@ import {
     Rectangle,
     type Ticker,
 } from 'pixi.js';
+import { lastOf } from '../../compat';
 import { damp } from '../../motion';
 import { SilkGraphics } from '../../SilkGraphics';
 import { type ReadSignal, type Signal, signal } from '../../signal';
@@ -363,7 +364,7 @@ export class ScrollView extends Container {
         this._dragging.set(false);
         if (!d) return;
         const first = this._trail[0];
-        const last = this._trail.at(-1);
+        const last = lastOf(this._trail);
         const now = performance.now();
 
         this._v = 0;
