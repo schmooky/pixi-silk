@@ -1,4 +1,4 @@
-import { Container, Text } from 'pixi.js';
+import { Container } from 'pixi.js';
 import { along, linear, radial, SilkGraphics } from 'pixi-silk';
 import { trackGesture } from 'pixi-silk/ui/gesture';
 import { defineDemo } from './runtime';
@@ -56,10 +56,6 @@ export default defineDemo({
         const body = new SilkGraphics();
         const line = new SilkGraphics();
         const dust = new SilkGraphics();
-        const label = new Text({
-            text: 'Magic button',
-            style: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: 34, fontWeight: '500', fill: 0xe4e2f4 },
-        });
         // violet on the long run of the border, cooling to teal at its head
         const tube = along([
             [0, 0xffffff, 0],
@@ -99,9 +95,8 @@ export default defineDemo({
         bloom.blendMode = 'add';
         line.blendMode = 'add';
         dust.blendMode = 'add';
-        label.anchor.set(0.5);
         button.position.set(310, 180);
-        button.addChild(bloom, body, dust, line, label);
+        button.addChild(bloom, body, dust, line);
         button.eventMode = 'static';
         button.cursor = 'pointer';
         button.hitArea = { contains: (x, y) => Math.abs(x) <= W / 2 && Math.abs(y) <= H / 2 };

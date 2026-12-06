@@ -26,11 +26,6 @@ export default defineDemo({
         const lines = new SilkGraphics();
         const words = new Container();
         const glass = new Glass({ width: phone ? 260 : 300, height: 190, radius: 34 });
-        const hint = new Text({
-            text: 'drag me',
-            style: { fontFamily: FONT, fontSize: 14, fill: 0xffffff, fontWeight: '600' },
-            alpha: 0.85,
-        });
         let grab: { x: number; y: number } | null = null;
 
         blobs.blendMode = 'add';
@@ -50,9 +45,6 @@ export default defineDemo({
             x += t.width + gap;
             words.addChild(t);
         });
-        hint.anchor.set(0.5);
-        hint.position.set(phone ? 130 : 150, 95);
-        glass.content.addChild(hint);
         if (phone) glass.position.set(50, 135);
         else glass.position.set(210, 135);
         glass.eventMode = 'static';

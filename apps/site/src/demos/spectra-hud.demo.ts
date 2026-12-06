@@ -11,7 +11,6 @@ const CX = 340;
 const CY = 226;
 const WHITE = 0xf2f2f2;
 const DIM = 0x9a9aa2;
-const RED = 0xff2b2b;
 const AMBER = 0xffb020;
 
 // heatmap grid: cells inside a circle around the centre
@@ -77,7 +76,7 @@ function part(parent: Container, x = 0, y = 0): Part {
 export default defineDemo({
     title: 'Spectrum HUD',
     size: [W, H],
-    // phones: the plot in the middle, the title and the dial above it, the rest below
+    // phones: the plot in the middle, the dial above it, the controls below
     phone: { size: [360, 780] },
     setup({ stage, tick, width, height, phone }) {
         const cells = new SilkGraphics();
@@ -88,9 +87,6 @@ export default defineDemo({
         // the parts keep the wide coordinates, phones move each part to its own place
         const at = (x: number, y: number): [number, number] => (phone ? [x, y] : [0, 0]);
         const plot = part(stage, ...at(-160, 232));
-        const title = part(stage);
-        const times = part(stage, ...at(0, 360));
-        const badge = part(stage, ...at(-360, 40));
         const dial = part(stage, ...at(-350, 38));
         const controls = part(stage, ...at(-360, 362));
         const footer = part(stage);
@@ -98,7 +94,6 @@ export default defineDemo({
         plot.view.addChildAt(cells, 0);
         dial.view.addChild(live);
         footer.view.addChild(blink);
-        drawTitle(title, times, badge);
         drawPlot(plot);
         drawDialFace(dial, controls);
         drawFooter(footer, width, height);
@@ -161,28 +156,10 @@ function drawCells(g: SilkGraphics, t: number) {
     }
 }
 
-function drawTitle({ text }: Part, times: Part, badge: Part) {
-    text('06F', 24, 42, 30, WHITE, 0, '700');
-    text('Neptune Spectra', 24, 76, 13, WHITE, 0, '600');
-    text('APHELION', 24, 108);
-    text('30.33 AU', 24, 124, 12, WHITE);
-    text('PERIHELION', 24, 150);
-    text('29.81 AU', 24, 166, 12, WHITE);
-    times.g.rect(24, 290, 104, 20).fill(WHITE);
-    times.text('SPECTRA / 06F', 30, 300, 11, 0x050505, 0, '700');
-    times.text('C 19:28:24', 24, 330);
-    times.text('P 17:06:47', 24, 348);
-    badge.text('THRESHOLD 84%', 696 - 52, 32, 11, WHITE, 1);
-    badge.g.roundRect(696 - 44, 23, 44, 18, 3).fill(RED);
-    badge.text('HIGH', 696 - 22, 32, 11, WHITE, 0.5, '700');
-}
-
 function drawPlot({ g, text }: Part) {
     g.circle(CX, CY, RADIUS + 14).stroke(hair(0.35));
     g.rect(CX - 100, CY - 84, 200, 200).stroke(hair(0.9));
     g.rect(CX - 16, CY - 156, 184, 184).stroke({ width: 1, color: WHITE, alpha: 0.9, dash: [4, 4] });
-    g.roundRect(CX + 128, CY - 148, 36, 20, 3).fill(WHITE);
-    text('06F', CX + 146, CY - 138, 11, 0x050505, 0.5, '700');
     for (const [i, exp] of ['1e-2', '1e-4', '1e-6', '1e-8'].entries()) {
         text(exp, CX - 140, CY - 72 + i * 60, 11, WHITE, 1);
     }
@@ -209,8 +186,6 @@ function drawDialFace({ g, text }: Part, controls: Part) {
     text('90', x + r + 8, y, 11, WHITE, 0);
     text('180', x, y + r + 12, 11, WHITE, 0.5);
     text('-90', x - r - 8, y, 11, WHITE, 1);
-    text('ROT -17', x - r, y + r + 40);
-    text('SEQ 1.42', x - r, y + r + 58);
     // play controls
     for (const [i, flip] of [false, true].entries()) {
         const cy = 300 + i * 32;
@@ -221,8 +196,6 @@ function drawDialFace({ g, text }: Part, controls: Part) {
     }
 }
 
-function drawFooter({ g, text }: Part, w: number, h: number) {
+function drawFooter({ g }: Part, w: number, h: number) {
     g.line(24, h - 52, w - 24, h - 52).stroke(hair(0.2));
-    text('Selection  LDK 06F', 44, h - 30, 12, WHITE);
-    text('Form A  1039 / 3972', w - 24, h - 30, 12, WHITE, 1);
 }
