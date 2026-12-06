@@ -1,6 +1,7 @@
 packages:
   - 'packages/*'
   - 'apps/*'
+  - 'tools/*'
 # Native postinstall scripts allowed to run (sharp renders the Open Graph images at build time).
 onlyBuiltDependencies:
   - esbuild

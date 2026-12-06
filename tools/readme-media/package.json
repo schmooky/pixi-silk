@@ -1,0 +1,19 @@
+{
+  "name": "@pixi-silk/readme-media",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Records the README clips: mounts a docs demo in Chrome, records the canvas, encodes MP4 and GIF with ffmpeg.",
+  "scripts": {
+    "dev": "vite",
+    "capture": "node capture.mjs"
+  },
+  "dependencies": {
+    "pixi-silk": "workspace:*",
+    "pixi.js": "^8.21.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.63.0",
+    "vite": "^8.3.1"
+  }
+}
