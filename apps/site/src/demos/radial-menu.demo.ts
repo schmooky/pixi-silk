@@ -1,8 +1,8 @@
-import { Container, Text } from 'pixi.js';
+import { Container } from 'pixi.js';
 import { SilkGraphics } from 'pixi-silk';
 import { SilkButton } from 'pixi-silk/ui/button';
 import { bindRadialTrigger, type RadialItem, RadialMenu } from 'pixi-silk/ui/radial';
-import { defineDemo, FONT, INK, label, PALETTE } from './runtime';
+import { defineDemo, INK, PALETTE } from './runtime';
 
 // Vector icons: drawn once in white around (0, 0); the menu tints them.
 type Icon = (g: SilkGraphics, s: number) => void;
@@ -89,15 +89,8 @@ export default defineDemo({
     setup({ silk, stage, params, tick, width, height, phone }) {
         const ticker = silk.app.ticker;
         const surface = new Container();
-        const status = new Text({
-            text: 'press, drag, release, or tap',
-            style: { fill: INK.muted, fontFamily: FONT, fontSize: 13 },
-        });
         const bounds = { x: 0, y: 0, width, height };
-        const report = (_item: RadialItem, path: readonly RadialItem[]) => {
-            status.text = `picked  ${path.map((i) => i.id).join(' › ')}`;
-        };
-        const menu = new RadialMenu({ items: tools, bounds, ticker, onSelect: report });
+        const menu = new RadialMenu({ items: tools, bounds, ticker });
         const quick = new RadialMenu({
             items: [
                 { id: 'heart', label: 'LIKE', icon: heart },
@@ -110,7 +103,6 @@ export default defineDemo({
             outerRadius: 92,
             bounds,
             ticker,
-            onSelect: report,
         });
         const hub = new SilkButton({ shape: 'circle', height: 64, icon: gear, iconSize: 28, ticker });
         const add = new SilkButton({ shape: 'circle', height: 52, icon: plus, iconSize: 22, ticker });
@@ -137,28 +129,13 @@ export default defineDemo({
         const boardAt = phone ? [30, 300] : [330, 70];
 
         board.position.set(boardAt[0] - 330, boardAt[1] - 70);
-        status.position.set(phone ? 16 : 24, 20);
         hub.position.set(hubAt[0], hubAt[1]);
         add.position.set(addAt[0], addAt[1]);
-        stage.addChild(
-            surface,
-            board,
-            label('Artboard', boardAt[0], boardAt[1] - 24),
-            label('tools', hubAt[0], hubAt[1] + 44, {}, 0.5),
-            label('quick add', addAt[0] - 36, addAt[1] - 8, {}, 1),
-            status,
-            hub,
-            add,
-            menu,
-            quick,
-        );
+        stage.addChild(surface, board, hub, add, menu, quick);
 
         bindRadialTrigger(surface, menu, { at: 'pointer' });
         bindRadialTrigger(hub, menu);
         bindRadialTrigger(add, quick);
-        menu.state.hover.subscribe((item) => {
-            if (item) status.text = `${menu.state.kind.value}: ${item.id}${item.disabled ? ' (disabled)' : ''}`;
-        });
 
         tick(() => {
             menu.closeOnLeave = quick.closeOnLeave = params.closeOnLeave;
