@@ -1,16 +1,9 @@
-import { Text } from 'pixi.js';
 import { SilkGraphics } from 'pixi-silk';
 import { Glass } from 'pixi-silk/glass';
 import { fan, ray, spectrum } from 'pixi-silk/glow';
 import { trackGesture } from 'pixi-silk/ui/gesture';
 import { defineDemo } from './runtime';
 
-const mono = (text: string, size = 12, alpha = 0.75) =>
-    new Text({
-        text,
-        style: { fontFamily: 'ui-monospace, SF Mono, Menlo, monospace', fontSize: size, fill: 0xffffff },
-        alpha,
-    });
 const COLORS = spectrum(8);
 
 export default defineDemo({
@@ -44,17 +37,6 @@ export default defineDemo({
         beam.blendMode = 'add';
         rainbow.blendMode = 'add';
         glass.position.set(centre.x - 115, centre.y - 100);
-        const edition = mono('2025 Edition');
-        const motto = mono('Reflect wealth');
-
-        edition.position.set(18, 16);
-        motto.anchor.set(1, 0);
-        motto.position.set(212, 16);
-        glass.content.addChild(edition, motto);
-        const brand = mono('F1', 54, 0.55);
-
-        brand.position.set(150, 120);
-        glass.content.addChild(brand);
         hit.rect(0, 0, width, height).fill({ color: 0x000000, alpha: 0.001 });
         stage.addChild(hit, beam, rainbow, glass);
 
