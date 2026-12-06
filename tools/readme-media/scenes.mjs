@@ -11,10 +11,11 @@
  *   params?: Record<string, unknown>,
  *   sweep?: { key: string, from: number, to: number, period: number },
  *   actions?: Action[],
- *   gif?: { width?: number, fps?: number },
+ *   clip?: { width?: number, fps?: number, quality?: number },
  * }} Scene
  *   `frame` is the CSS size of the page (default 960x540). It records at twice that.
- *   `gif` overrides the GIF width and frame rate for a clip that changes many pixels per frame.
+ *   `clip` overrides the width (default the frame width), frame rate (30) and WebP quality (90, of
+ *   100) of the README clip, for a clip that changes many pixels per frame.
  *   `sweep` moves one numeric control from `from` to `to` and back every `period` ms.
  */
 
@@ -33,7 +34,7 @@ export const SCENES = [
         frame: [800, 400],
         duration: 8000,
         sweep: { key: 'zoom', from: 1, to: 2.5, period: 8000 },
-        gif: { width: 560, fps: 15 },
+        clip: { fps: 24 },
     },
     {
         name: 'quick-start',
@@ -66,7 +67,7 @@ export const SCENES = [
         demo: 'glass-playground',
         frame: [800, 511],
         duration: 7000,
-        gif: { width: 560, fps: 15 },
+        clip: { fps: 24 },
         actions: [
             { at: 400, type: 'down', x: 0.5, y: 0.5 },
             { at: 600, type: 'move', x: 0.3, y: 0.32, steps: 60 },

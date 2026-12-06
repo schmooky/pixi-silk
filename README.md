@@ -21,7 +21,7 @@ so edges stay clean at any zoom, rotation and device pixel ratio, without MSAA.
 [FAQ](https://pixi-silk.schmooky.dev/faq/) |
 [llms.txt](https://pixi-silk.schmooky.dev/llms.txt)
 
-<img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/hero.gif" width="800" alt="A frosted glass pane splits a beam of white light into a rainbow, drawn with pixi-silk">
+<img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/hero.webp" width="800" alt="A frosted glass pane splits a beam of white light into a rainbow, drawn with pixi-silk">
 
 </div>
 
@@ -44,7 +44,7 @@ so edges stay clean at any zoom, rotation and device pixel ratio, without MSAA.
 
 ## Why pixi-silk
 
-<img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/versus.gif" width="800" alt="Pixi Graphics on the left and SilkGraphics on the right, the same drawing rotating and zooming">
+<img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/versus.webp" width="800" alt="Pixi Graphics on the left and SilkGraphics on the right, the same drawing rotating and zooming">
 
 Pixi `Graphics` turns a shape into triangles once. The edge is only as smooth as the triangles and the
 canvas antialiasing allow, and a hairline or a slow drift shows it. `SilkGraphics` sends each shape to
@@ -115,7 +115,7 @@ app.stage.addChild(g);
 
 That draws a squircle card, a gauge with a conic gradient and a smoothed area chart:
 
-<img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/quick-start.gif" width="800" alt="A dark card with a gradient gauge filling up next to a smooth area chart">
+<img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/quick-start.webp" width="800" alt="A dark card with a gradient gauge filling up next to a smooth area chart">
 
 `createSilkApp` turns MSAA off and maps one canvas pixel to one device pixel. In your own Pixi
 `Application`, `new SilkGraphics()` works as it is. [Getting started](https://pixi-silk.schmooky.dev/docs/getting-started/)
@@ -129,84 +129,84 @@ and read the code that draws it.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/shapes/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/shapes.gif" alt="Twelve shapes rotating in place"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/shapes/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/shapes.webp" alt="Twelve shapes rotating in place"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/shapes/">Shapes</a></b><br>
       <sub>Rects, squircles, pills, circles, arcs, sectors, polygons, stars and hearts, each one exact.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/shape-operations/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/shape-ops.gif" alt="A moon, a ring and other shapes cut from circles and rects"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/shape-operations/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/shape-ops.webp" alt="A moon, a ring and other shapes cut from circles and rects"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/shape-operations/">Shape operations</a></b><br>
       <sub>Union, subtract, intersect and exclude. The result is one shape, painted once.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/strokes-and-dashes/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/dashes.gif" alt="Dashed and dotted lines marching along a circle and a wave"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/strokes-and-dashes/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/dashes.webp" alt="Dashed and dotted lines marching along a circle and a wave"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/strokes-and-dashes/">Strokes and dashes</a></b><br>
       <sub>Dashes, dots and caps along any path, with a dash offset to animate them.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/lines-and-paths/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/taper.gif" alt="A gradient stroke along a curve getting thicker at one end"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/lines-and-paths/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/taper.webp" alt="A gradient stroke along a curve getting thicker at one end"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/lines-and-paths/">Lines and paths</a></b><br>
       <sub>Tapered strokes, a gradient along the path and smooth joins on curves.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/charts/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/rings.gif" alt="Three activity rings filling past a full turn"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/charts/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/rings.webp" alt="Three activity rings filling past a full turn"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/charts/">Arcs, rings and charts</a></b><br>
       <sub>Rings that overlap past a full turn, gauges, area and bar charts.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/glow-button.gif" alt="A pill button with a neon outline and a spark running around it"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/glow-button.webp" alt="A pill button with a neon outline and a spark running around it"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/">Glow</a></b><br>
       <sub>Neon outlines, halos and light rays from <code>pixi-silk/glow</code>.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/glass.gif" alt="A frosted glass pane dragged over coloured lights and large letters"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/glass.webp" alt="A frosted glass pane dragged over coloured lights and large letters"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/">Glass</a></b><br>
       <sub>A frosted pane that blurs and bends what is behind it, from <code>pixi-silk/glass</code>.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/glow-aurora.gif" alt="Three phone-shaped cards with moving aurora gradients"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/glow-aurora.webp" alt="Three phone-shaped cards with moving aurora gradients"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/glass-and-glow/">Aurora</a></b><br>
       <sub>Moving light inside a rounded shape, for backgrounds and cards.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/text/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/text-styles.gif" alt="Text with an outline, a growing neon glow and a gradient fill"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/text/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/text-styles.webp" alt="Text with an outline, a growing neon glow and a gradient fill"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/text/">Text</a></b><br>
       <sub>Outline, glow, shadow, weight and gradient fill from one distance field, no filters.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/text/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/text-scripts.gif" alt="The same message in about twenty scripts, Arabic and Hebrew included"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/text/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/text-scripts.webp" alt="The same message in about twenty scripts, Arabic and Hebrew included"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/text/">Any script</a></b><br>
       <sub>Right-to-left text, stacked marks, wrapping without spaces and inline icons.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/interaction-and-motion/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/odometer.gif" alt="A downloads counter rolling its digits up after each tap"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/interaction-and-motion/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/odometer.webp" alt="A downloads counter rolling its digits up after each tap"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/interaction-and-motion/">Odometer</a></b><br>
       <sub>A counter that rolls only the digits that change.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/radial-menus-and-buttons/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/radial-menu.gif" alt="A radial menu opening under the pointer and a sub-ring sliding out"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/radial-menus-and-buttons/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/radial-menu.webp" alt="A radial menu opening under the pointer and a sub-ring sliding out"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/radial-menus-and-buttons/">Radial menus and buttons</a></b><br>
       <sub>Press, drag and release to pick. Sub-rings, buttons and docks.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/gizmos-and-selection/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/gizmo.gif" alt="Shapes selected and dragged with a transform gizmo"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/gizmos-and-selection/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/gizmo.webp" alt="Shapes selected and dragged with a transform gizmo"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/gizmos-and-selection/">Editor kit</a></b><br>
       <sub>Gizmos, selection, camera, rulers, snapping and panels for a design tool canvas.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pixi-silk.schmooky.dev/docs/showcase/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/spectra-hud.gif" alt="A sci-fi spectrum readout with a heatmap and gauges"></a>
+      <a href="https://pixi-silk.schmooky.dev/docs/showcase/"><img src="https://raw.githubusercontent.com/schmooky/pixi-silk/main/.github/media/spectra-hud.webp" alt="A sci-fi spectrum readout with a heatmap and gauges"></a>
       <br><b><a href="https://pixi-silk.schmooky.dev/docs/showcase/">Showcase</a></b><br>
       <sub>Full screens drawn with pixi-silk: dashboards, widgets, watch faces and HUDs.</sub>
     </td>
