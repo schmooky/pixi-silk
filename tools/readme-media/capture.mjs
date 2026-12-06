@@ -3,12 +3,15 @@
 //   pnpm --filter @pixi-silk/readme-media capture                 every scene
 //   pnpm --filter @pixi-silk/readme-media capture hero rings      just these
 //   ... capture --still                                           one PNG per scene, no video
-//   ... capture --no-gif                                          MP4 only
-//   ... capture --encode-only                                     GIFs again from out/*.mp4
+//   ... capture --mp4-only                                        no README clip
+//   ... capture --encode-only                                     README clips again from out/*.mp4
 //
-// Writes out/<name>.mp4 (twice the frame size, 60 fps) and ../../.github/media/<name>.gif.
+// Writes out/<name>.mp4 (twice the frame size, 60 fps) and ../../.github/media/<name>.webp.
+// The README clip is an animated WebP. GitHub strips <video> from a README, but an <img> plays and
+// loops a WebP like a GIF, in full colour and without the dither of a 256-colour palette.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -17,36 +20,54 @@ import { SCENES } from './scenes.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const OUT = join(here, 'out');
-const GIFS = join(here, '../../.github/media');
+const MEDIA = join(here, '../../.github/media');
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const GIF_WIDTH = Number(process.env.GIF_WIDTH ?? 640);
-const GIF_FPS = Number(process.env.GIF_FPS ?? 20);
+const CLIP_FPS = Number(process.env.CLIP_FPS ?? 30);
+const CLIP_QUALITY = Number(process.env.CLIP_QUALITY ?? 90);
 
 const names = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const still = process.argv.includes('--still');
-const gif = !process.argv.includes('--no-gif');
+const clip = !process.argv.includes('--mp4-only');
 const encodeOnly = process.argv.includes('--encode-only');
 const todo = names.length ? SCENES.filter((s) => names.includes(s.name)) : SCENES;
 const unknown = names.filter((n) => !SCENES.some((s) => s.name === n));
 
 if (unknown.length) throw new Error(`Unknown scene(s): ${unknown.join(', ')}. See scenes.mjs.`);
 mkdirSync(OUT, { recursive: true });
-mkdirSync(GIFS, { recursive: true });
+mkdirSync(MEDIA, { recursive: true });
 
 const ffmpeg = (args) => {
     const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
     if (r.status !== 0) throw new Error(`ffmpeg failed: ${args.join(' ')}`);
 };
-const encodeGif = (s, mp4) => {
-    const filter = `fps=${s.gif?.fps ?? GIF_FPS},scale=${s.gif?.width ?? GIF_WIDTH}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=192:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`;
+// ffmpeg cuts the MP4 into PNG frames at the clip size, img2webp (libwebp) packs them.
+const encodeClip = (s, mp4) => {
+    const fps = s.clip?.fps ?? CLIP_FPS;
+    const width = s.clip?.width ?? s.frame?.[0] ?? 960;
+    const quality = s.clip?.quality ?? CLIP_QUALITY;
+    const dir = mkdtempSync(join(tmpdir(), 'readme-media-'));
 
-    ffmpeg(['-i', mp4, '-vf', filter, '-loop', '0', join(GIFS, `${s.name}.gif`)]);
+    try {
+        ffmpeg(['-i', mp4, '-vf', `fps=${fps},scale=${width}:-1:flags=lanczos`, join(dir, '%04d.png')]);
+        const frames = readdirSync(dir)
+            .sort()
+            .map((f) => join(dir, f));
+        // libwebp warns that a lossy animation without -exact can show blocks.
+        const options = ['-loop', '0', '-lossy', '-q', String(quality), '-exact', '-d', String(Math.round(1000 / fps))];
+        const r = spawnSync('img2webp', [...options, ...frames, '-o', join(MEDIA, `${s.name}.webp`)], {
+            encoding: 'utf8',
+        });
+
+        if (r.status !== 0) throw new Error(`img2webp failed for ${s.name}: ${r.error?.message ?? r.stderr}`);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 };
 
 if (encodeOnly) {
-    for (const s of todo) encodeGif(s, join(OUT, `${s.name}.mp4`));
-    console.log(`re-encoded ${todo.length} GIF(s)`);
+    for (const s of todo) encodeClip(s, join(OUT, `${s.name}.mp4`));
+    console.log(`re-encoded ${todo.length} clip(s)`);
     process.exit(0);
 }
 
@@ -163,8 +184,8 @@ for (const s of todo) {
         '+faststart',
         mp4,
     ]);
-    if (gif) encodeGif(s, mp4);
-    console.log(`${s.name}: ${mp4}${gif ? ` + .github/media/${s.name}.gif` : ''}`);
+    if (clip) encodeClip(s, mp4);
+    console.log(`${s.name}: ${mp4}${clip ? ` + .github/media/${s.name}.webp` : ''}`);
 }
 
 await browser.close();
