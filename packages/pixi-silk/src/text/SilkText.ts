@@ -5,16 +5,20 @@ import {
     type ColorSource,
     type DestroyOptions,
     Geometry,
+    type InstructionSet,
     Mesh,
     ObservablePoint,
     type PointData,
+    type Renderer,
+    type RenderLayer,
     type Shader,
     type UniformGroup,
 } from 'pixi.js';
 import { GradientAtlas } from '../atlas';
 import { parseColor } from '../color';
 import { Gradient } from '../gradient';
-import { type FontSpec, SdfAtlas } from './atlas';
+import { type CanvasText, routePipe } from '../shader-slot';
+import { type FontSpec, fontString, SdfAtlas } from './atlas';
 import type { TextDirection } from './bidi';
 import type { WordBreak } from './cluster';
 import {
@@ -799,6 +803,37 @@ export class SilkText extends Mesh<SilkTextGeometry, Shader> {
         this._dirty = false;
         this._version = atlas.version;
         atlas.flush();
+    }
+
+    /** @internal Sends the text to the Canvas 2D pipe on the Canvas renderer, and to the mesh pipe on a GPU. */
+    override collectRenderablesSimple(set: InstructionSet, renderer: Renderer, layer: RenderLayer): void {
+        routePipe(this, renderer, 'mesh');
+        super.collectRenderablesSimple(set, renderer, layer);
+    }
+
+    /**
+     * @internal What the Canvas renderer draws this text from, since it cannot sample the
+     * distance field: the layout, the font and the paint uniforms. `pixi-silk/canvas` does the drawing.
+     */
+    _canvasText(): CanvasText | null {
+        this.updateText();
+        const layout = this._layout;
+        const s = this._style;
+
+        if (!layout || this._count === 0) return null;
+
+        return {
+            glyphs: layout.glyphs,
+            x: this._ox,
+            y: this._oy,
+            width: layout.width,
+            height: layout.height,
+            font: fontString({ family: s.fontFamily, weight: s.fontWeight, style: s.fontStyle }, this._size),
+            dilate: s.dilate,
+            shadowX: s.shadow?.offsetX ?? 0,
+            shadowY: s.shadow?.offsetY ?? 0,
+            uniforms: this._uniforms.uniforms as Record<string, Float32Array>,
+        };
     }
 
     override destroy(options?: DestroyOptions): void {

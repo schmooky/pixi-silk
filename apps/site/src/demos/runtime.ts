@@ -48,8 +48,11 @@ export type Control = RangeControl | ToggleControl | SelectControl;
 export type Controls = Record<string, Control>;
 export type Values<C extends Controls> = { -readonly [K in keyof C]: C[K]['value'] };
 
-/** Pixi renderer a demo asks for. Pixi falls back to WebGL2 where WebGPU is missing. */
-export type RendererPreference = 'webgl' | 'webgpu';
+/**
+ * Pixi renderer a demo asks for. Pixi falls back to WebGL2 where WebGPU is missing. `canvas` is
+ * only reached through `?renderer=canvas`.
+ */
+export type RendererPreference = 'webgl' | 'webgpu' | 'canvas';
 
 export interface DemoContext<C extends Controls> {
     silk: SilkApp;
@@ -127,14 +130,22 @@ const urlParam = () => (typeof location === 'undefined' ? null : new URLSearchPa
 /**
  * `?renderer=webgpu` (or `webgl`) in the page URL: a switch to check every demo on one renderer.
  * `?renderer=webgl1` runs them on a WebGL1 context, as on a browser without WebGL2.
+ * `?renderer=canvas` runs them on Pixi's Canvas renderer, through `pixi-silk/canvas`.
  */
 function urlRenderer(): RendererPreference | null {
     const value = urlParam();
 
-    return value === 'webgpu' || value === 'webgl' ? value : value === 'webgl1' ? 'webgl' : null;
+    if (value === 'webgpu' || value === 'webgl' || value === 'canvas') return value;
+
+    return value === 'webgl1' ? 'webgl' : null;
 }
 
-const RENDERER_LABEL: Record<string, string> = { webgl: 'WebGL2', webgl1: 'WebGL1', webgpu: 'WebGPU' };
+const RENDERER_LABEL: Record<string, string> = {
+    webgl: 'WebGL2',
+    webgl1: 'WebGL1',
+    webgpu: 'WebGPU',
+    canvas: 'Canvas 2D',
+};
 const FALLBACK_KEY = 'silk-renderer';
 
 /** The renderer this tab switched to after WebGL2 lost its context, if it did. */
@@ -174,7 +185,11 @@ export function watchContextLoss(mounted: MountedDemo, onLost: () => void): () =
 }
 
 export async function mountDemo(demo: Demo, host: HTMLElement, values: Record<string, unknown>): Promise<MountedDemo> {
-    const renderers = demo.renderers ?? [urlRenderer() ?? sessionRenderer() ?? 'webgl'];
+    // Canvas takes every demo, the side by side ones too: it is a check of the whole site
+    const renderers =
+        urlRenderer() === 'canvas'
+            ? ['canvas' as const]
+            : (demo.renderers ?? [urlRenderer() ?? sessionRenderer() ?? 'webgl']);
 
     if (renderers.length < 2) return mountOne(demo, host, values, renderers[0] ?? 'webgl');
 

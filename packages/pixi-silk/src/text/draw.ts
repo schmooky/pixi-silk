@@ -1,5 +1,5 @@
 import type { SilkGraphics } from '../SilkGraphics';
-import { setGlyphSource } from '../shader-slot';
+import { setGlyphSource, silkGlyphs } from '../shader-slot';
 import { type FontSpec, SdfAtlas } from './atlas';
 import type { TextDirection } from './bidi';
 import { layoutText, type TextAlign, type TextLayout } from './layout';
@@ -174,6 +174,8 @@ export function drawText(g: SilkGraphics, text: string, x: number, y: number, st
     }
     atlas.flush();
     setGlyphSource(atlas.source);
+    // the Canvas renderer draws glyph shapes as text: it asks the atlas what a cell holds
+    silkGlyphs.lookup ??= (cx, cy) => atlas.cellAt(cx, cy);
 
     const k = (style.fontSize ?? 16) / atlas.size;
     const anchor = style.anchor ?? 0;

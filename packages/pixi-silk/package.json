@@ -175,6 +175,10 @@
       "types": "./dist/webgl1.d.ts",
       "default": "./dist/webgl1.js"
     },
+    "./canvas": {
+      "types": "./dist/canvas.d.ts",
+      "default": "./dist/canvas.js"
+    },
     "./text": {
       "types": "./dist/text.d.ts",
       "default": "./dist/text.js"

@@ -247,6 +247,7 @@ imports.
 | `pixi-silk/glass`, `pixi-silk/glow` | Glass and glow filters |
 | `pixi-silk/webgpu` | The WGSL shader, for WebGPU in your own Pixi app |
 | `pixi-silk/webgl1` | Opt-in shaders for Pixi's WebGL1 fallback |
+| `pixi-silk/canvas` | Opt-in Canvas 2D drawing for Pixi's Canvas renderer |
 | `pixi-silk/ui/*` | Buttons, radial menus, counters and the editor kit |
 
 [Choose an entry point](https://pixi-silk.schmooky.dev/docs/choose-an-entry-point/) lists every
@@ -294,6 +295,9 @@ coins.set({ count: 1250 }); // rewrites only the digits
   `createSilkApp`, or call `enableWebGPU()` from `pixi-silk/webgpu` before the first
   `SilkGraphics` in your own Pixi app
 - WebGL1 is opt-in: pass `webgl1: enableWebGL1` from `pixi-silk/webgl1` to `createSilkApp`
+- Pixi's Canvas renderer (`pixi.js` 8.16 or newer) is opt-in too: `createSilkApp` loads
+  `pixi-silk/canvas` when Pixi starts it, and `enableCanvas()` does it in your own Pixi app.
+  [Renderers](https://pixi-silk.schmooky.dev/docs/renderers/#draw-on-canvas-2d) lists what draws there
 
 ## What pixi-silk does not do
 
@@ -303,7 +307,7 @@ coins.set({ count: 1250 }); // rewrites only the digits
 | Blur and shadows on other display objects | Pixi filters. Silk effects act on silk shapes, from their distance field |
 | Routing, app state or DOM UI | Your app, or a DOM layer over the canvas |
 | A document model for editors | Your app's own model. Selection and History store references and commands |
-| Canvas 2D | A GPU renderer: WebGL2, WebGPU, or WebGL1 through `pixi-silk/webgl1` |
+| Glass refraction, dithering and baked localized text on Pixi's Canvas renderer | A GPU renderer: WebGL2, WebGPU, or WebGL1 through `pixi-silk/webgl1` |
 
 The [FAQ](https://pixi-silk.schmooky.dev/faq/) lists the other limits.
 

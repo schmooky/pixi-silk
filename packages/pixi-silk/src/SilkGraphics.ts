@@ -37,7 +37,7 @@ import { ConicGradient, Gradient, type ShapeFrame } from './gradient';
 import { hitTest } from './hit';
 import { drawPath, parseSvgPath } from './path';
 import { createSilkShader } from './shader';
-import { bindGlyphs, silkGl1, silkGlyphs } from './shader-slot';
+import { bindGlyphs, routePipe, silkGl1, silkGlyphs } from './shader-slot';
 import { joinPolygon, type NearWindow, nearWindows, type StrokeWindow } from './stroke';
 
 // ---------------------------------------------------------------------------------------------
@@ -651,6 +651,9 @@ export class SilkGraphics extends Mesh<SilkGeometry, Shader> {
     /** @internal Bumped on every change a batch has to copy again. */
     _version = 0;
 
+    /** @internal The pipe this object renders with on WebGL and WebGPU: `mesh`, or `silk` when it batches. */
+    private readonly _gpuPipe: string;
+
     private _f: Float32Array;
     private _count = 0;
     /** Shapes of the active path. fill() and stroke() consume them without clearing, like Pixi's GraphicsContext. */
@@ -687,7 +690,8 @@ export class SilkGraphics extends Mesh<SilkGeometry, Shader> {
         const shader = createSilkShader(settings, polys);
 
         super({ geometry, shader, label: options.label ?? 'SilkGraphics' });
-        (this as { renderPipeId: string }).renderPipeId = options.batch === false ? 'mesh' : SilkGraphics._pipeId;
+        this._gpuPipe = options.batch === false ? 'mesh' : SilkGraphics._pipeId;
+        (this as { renderPipeId: string }).renderPipeId = this._gpuPipe;
         this._polySource = polys;
         // pixi-silk/webgl1: instances are read from a texture, indexed by a per-instance attribute
         if (shader.resources.uInstances) silkGl1.hooks?.attach(geometry);
@@ -1488,9 +1492,14 @@ export class SilkGraphics extends Mesh<SilkGeometry, Shader> {
         return this;
     }
 
-    /** @internal Gives a renderer the batching pipe the first time it meets a batched object. */
+    /**
+     * @internal Gives a renderer the batching pipe the first time it meets a batched object, and
+     * sends the object to the Canvas 2D pipe on the Canvas renderer.
+     */
     override collectRenderablesSimple(set: InstructionSet, renderer: Renderer, layer: RenderLayer): void {
-        if (!(this.renderPipeId in renderer.renderPipes)) SilkGraphics._installPipe?.(renderer);
+        if (!routePipe(this, renderer, this._gpuPipe) && !(this.renderPipeId in renderer.renderPipes)) {
+            SilkGraphics._installPipe?.(renderer);
+        }
         super.collectRenderablesSimple(set, renderer, layer);
     }
 

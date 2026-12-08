@@ -1,4 +1,4 @@
-import type { Geometry, GlProgram, GpuProgram, Shader, TextureSource } from 'pixi.js';
+import type { Geometry, GlProgram, GpuProgram, Renderer, Shader, TextureSource } from 'pixi.js';
 
 /**
  * @internal Where the WebGPU program of the uber shader goes once `pixi-silk/webgpu` installs it.
@@ -50,10 +50,93 @@ export const silkGl1: { hooks: SilkGl1 | null } = { hooks: null };
  * `shaders` holds the unbatched SilkGraphics that drew a glyph, so they follow that move. Batches
  * read `source` when they draw.
  */
-export const silkGlyphs: { source: TextureSource | null; readonly shaders: Set<Shader> } = {
+export const silkGlyphs: {
+    source: TextureSource | null;
+    readonly shaders: Set<Shader>;
+    /**
+     * The font and character behind the atlas cell whose top left texel is (x, y). The Canvas
+     * renderer draws glyph shapes as text with it. Set by the text module with the atlas.
+     */
+    lookup: ((x: number, y: number) => GlyphInk | null) | null;
+} = {
     source: null,
     shaders: new Set(),
+    lookup: null,
 };
+
+/** What the Canvas renderer needs to draw an atlas glyph as text. */
+export interface GlyphInk {
+    /** CSS font shorthand at a size in pixels. */
+    font(px: number): string;
+    /** Font size the atlas bakes at, which `left` and `top` are measured in. */
+    size: number;
+    /** The character, or the run of joined letters, of the cell. */
+    char: string;
+    /** Left edge of the cell relative to the pen position. */
+    left: number;
+    /** Top edge of the cell relative to the baseline. */
+    top: number;
+}
+
+/**
+ * What `pixi-silk/canvas` draws a SilkText from: its laid out glyphs and its paint. The text
+ * module hands it over, and the Canvas module holds the drawing code.
+ */
+export interface CanvasText {
+    /** The glyphs where the layout put them: pen position on the baseline, relative to (`x`, `y`). */
+    glyphs: readonly { char: string; x: number; y: number; inline?: string }[];
+    /** Left edge of the text box, local units. */
+    x: number;
+    /** Top edge of the text box, local units. */
+    y: number;
+    /** Width of the text box. */
+    width: number;
+    /** Height of the text box. */
+    height: number;
+    /** CSS font shorthand at the size the text is drawn at. */
+    font: string;
+    /** How far the glyphs grow, local units. A negative value does nothing on Canvas. */
+    dilate: number;
+    /** Shadow offset to the right, local units. */
+    shadowX: number;
+    /** Shadow offset down, local units. */
+    shadowY: number;
+    /** The uniforms of the text shader: `uFill`, `uPaint`, `uGrad`, `uOutline`, `uShadow`, `uFx`. */
+    uniforms: Record<string, Float32Array>;
+}
+
+/**
+ * @internal Set by `enableCanvas()` from `pixi-silk/canvas`: gives a Canvas renderer the `silk`
+ * pipe. The core reads the slot and never imports the Canvas 2D code, so GPU apps do not ship it.
+ */
+export const silkCanvas: { install: ((renderer: Renderer) => void) | null; warned: boolean } = {
+    install: null,
+    warned: false,
+};
+
+/**
+ * @internal Picks the render pipe of a silk object for `renderer` before Pixi collects it: `silk`
+ * on the Canvas renderer, `gpu` (the object's own pipe) on WebGL and WebGPU. Installs the Canvas
+ * pipe on first use, or warns once when `enableCanvas()` was not called. Returns whether the
+ * renderer is the Canvas renderer.
+ */
+export function routePipe(view: { renderPipeId: string }, renderer: Renderer, gpu: string): boolean {
+    // RendererType.CANVAS, which Pixi versions before 8.16 do not have
+    const canvas = (renderer.type as number) === 4;
+    const want = canvas ? 'silk' : gpu;
+
+    if (view.renderPipeId !== want) view.renderPipeId = want;
+    if (!canvas || 'silk' in renderer.renderPipes) return canvas;
+    if (silkCanvas.install) silkCanvas.install(renderer);
+    else if (!silkCanvas.warned) {
+        silkCanvas.warned = true;
+        console.error(
+            "pixi-silk: Pixi started the Canvas renderer. Call enableCanvas() from 'pixi-silk/canvas' to draw on it.",
+        );
+    }
+
+    return true;
+}
 
 /** @internal Points a uber shader at the glyph texture `source`, when it is not already. */
 export function bindGlyphs(shader: Shader, source: TextureSource): void {
