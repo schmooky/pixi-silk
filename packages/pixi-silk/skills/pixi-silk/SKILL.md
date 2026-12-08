@@ -59,6 +59,7 @@ Import each from its own path. The root import does not re-export the others.
 | `pixi-silk` | SilkGraphics, createSilkApp, gradients, colour and curve helpers, motion helpers (`damp`, `Spring`, `ease`), `enableSilkBatching`, `renderOnDemand`, `enableLowEnd`. |
 | `pixi-silk/webgpu` | `enableWebGPU` for your own WebGPU Application. |
 | `pixi-silk/webgl1` | `enableWebGL1`, opt-in shaders for Pixi's WebGL1 fallback. |
+| `pixi-silk/canvas` | `enableCanvas`, draws silk objects on Pixi's Canvas renderer with Canvas 2D. |
 | `pixi-silk/glass` | `Glass`, a frosted pane. |
 | `pixi-silk/glow` | `Glow`, `Aurora`, `neon`, `halo`, rays. |
 | `pixi-silk/text` | `SilkText`, `SdfAtlas`, `silkLabel`, `layoutText`, caret helpers. |

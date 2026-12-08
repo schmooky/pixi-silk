@@ -25,11 +25,14 @@ const TOLERANCE = 0.1;
 /** name: [what the app imports, markers that must NOT end up in that bundle, subpath (default the root)] */
 // '@fragment' only appears in WGSL: WebGL2 apps must not load the WebGPU shader up front.
 // 'silk-instances-gl1' only appears in pixi-silk/webgl1: apps that do not opt in must not ship it.
+// 'createConicGradient' only appears in pixi-silk/canvas: GPU apps must not ship the Canvas 2D pipe.
 const IMPORTS = {
-    everything: ['*', ['@fragment', 'silk-instances-gl1']],
-    SilkGraphics: ['SilkGraphics', ['silk-batch-paths', '@fragment', 'silk-instances-gl1']],
+    everything: ['*', ['@fragment', 'silk-instances-gl1', 'createConicGradient']],
+    SilkGraphics: ['SilkGraphics', ['silk-batch-paths', '@fragment', 'silk-instances-gl1', 'createConicGradient']],
     'SilkGraphics + gradients': ['SilkGraphics, linear, vertical, radial, conic, along', ['@fragment']],
-    createSilkApp: ['createSilkApp', ['#version 300 es', 'silk-gradient-atlas', '@fragment']],
+    createSilkApp: ['createSilkApp', ['#version 300 es', 'silk-gradient-atlas', '@fragment', 'createConicGradient']],
+    // the pipe reads records and the gradient atlas: it must not pull in a shader
+    'canvas (enableCanvas)': ['*', ['#version 300 es', '@fragment', 'erfApprox', 'silk-instances-gl1'], '/canvas'],
     'webgpu (enableWebGPU)': ['*', ['#version 300 es', 'silk-gradient-atlas'], '/webgpu'],
     // the converter's own patterns mention '#version 300 es': check it pulls in no shader source instead
     'webgl1 (enableWebGL1)': ['*', ['silk-gradient-atlas', '@fragment', 'erfApprox'], '/webgl1'],

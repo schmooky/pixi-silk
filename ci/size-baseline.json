@@ -23,6 +23,10 @@
     "gzip": 5144,
     "brotli": 4688
   },
+  "canvas (enableCanvas)": {
+    "gzip": 13952,
+    "brotli": 12527
+  },
   "gradients": {
     "gzip": 2353,
     "brotli": 2109

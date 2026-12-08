@@ -2,7 +2,7 @@
 
 > Smooth vector graphics for PixiJS v8. Every shape is an exact signed distance field, anti-aliased per pixel in the shader, so edges stay smooth at any zoom, rotation and device pixel ratio without MSAA.
 
-pixi-silk 1.5.2 is an MIT-licensed TypeScript library. It needs pixi.js ^8.6 as a peer dependency, and a browser with WebGL2 or WebGPU.
+pixi-silk 1.6.0 is an MIT-licensed TypeScript library. It needs pixi.js ^8.6 as a peer dependency, and a browser with WebGL2 or WebGPU (Canvas 2D through the pixi-silk/canvas opt-in).
 
 Site: https://pixi-silk.schmooky.dev
 Repository: https://github.com/schmooky/pixi-silk
@@ -17,6 +17,7 @@ This file holds the core of pixi-silk: the API of SilkGraphics, createSilkApp, F
 
 - WebGL2 is the default renderer. For WebGPU pass `createSilkApp({ preference: 'webgpu' })`, or in your own Pixi app call `enableWebGPU()` from `pixi-silk/webgpu` before you create the first SilkGraphics.
 - WebGL1 is opt-in. Pass `createSilkApp({ webgl1: enableWebGL1 })` with `enableWebGL1` from `pixi-silk/webgl1`, or call `enableWebGL1(app.renderer)` in your own Pixi app before the first SilkGraphics. On WebGL1 nothing batches.
+- Pixi's Canvas renderer (`preference: 'canvas'`, PixiJS 8.16 or later) is opt-in. `createSilkApp` loads `pixi-silk/canvas` when Pixi starts it. In your own Pixi app call `enableCanvas()` from `pixi-silk/canvas`. Shapes, strokes, gradients, blur and shape operations draw with Canvas 2D. Dithering, Glass refraction and baked localized text do not.
 - Stroke joins are `miter` by default, as in Canvas 2D and Pixi. `bevel` and `round` are the others. `miterLimit` defaults to 10.
 - Free-form paths (`moveTo`, `lineTo`, Bezier curves, `poly`, `svgPath`) both fill and stroke. A fill paints a path as one exact even-odd shape.
 - Shape operations: `fill({ op: 'union' | 'subtract' | 'intersect' | 'exclude' })` on the shapes of the active path, `g.boolean(op, a, b)` to nest them, and `g.svgPath(d)` for SVG path data.
@@ -38,6 +39,7 @@ Import each from its own path. The root import does not re-export the others.
 | [`pixi-silk/glow`](https://pixi-silk.schmooky.dev/api/glow.md) | Paint | Glow, Aurora and light helpers (neon, halo, rays, spectrum). |
 | [`pixi-silk/webgpu`](https://pixi-silk.schmooky.dev/api/webgpu.md) | Rendering | enableWebGPU: installs the WGSL shader for your own WebGPU Application. |
 | [`pixi-silk/webgl1`](https://pixi-silk.schmooky.dev/api/webgl1.md) | Rendering | enableWebGL1: opt-in GLSL ES 1.00 shaders for Pixi's WebGL1 fallback. Pass it to createSilkApp as `webgl1`. |
+| [`pixi-silk/canvas`](https://pixi-silk.schmooky.dev/api/canvas.md) | Rendering | enableCanvas: draws SilkGraphics and SilkText on Pixi's Canvas renderer with Canvas 2D paths, gradients and shadows. createSilkApp loads it when Pixi starts that renderer. |
 | [`pixi-silk/text`](https://pixi-silk.schmooky.dev/api/text.md) | Text | SilkText: distance-field text with outline, shadow and gradient fill, for any script including right-to-left. SilkRichText puts sprites and icons inside text. SdfAtlas, layoutText, caret helpers. |
 | [`pixi-silk/i18n`](https://pixi-silk.schmooky.dev/api/i18n.md) | Text | Baked localized text, renderer-agnostic core: reads .silk bundles from @pixi-silk/compiler, picks plural variants, formats number slots and lays out lines from baked data. No Pixi, no Unicode tables. |
 | [`pixi-silk/i18n/pixi`](https://pixi-silk.schmooky.dev/api/i18n/pixi.md) | Text | Draws baked localized text with PixiJS: Silk (bundles, atlas pages, themes), SilkMessage, and the silkBundleLoader for Assets. WebGL2 and WebGPU. |
@@ -1564,6 +1566,7 @@ The UI widgets, text, layout, glass, glow and the WebGPU shader are not in the r
 | `pixi-silk` | `SilkGraphics`, gradients (`linear`, `radial`, `conic`, `along`, `mesh`), `createSilkApp`, `enableSilkBatching`, `Spring`, `damp`, `ease`, colour and curve helpers | always |
 | `pixi-silk/webgpu` | `enableWebGPU()`, the WGSL shader | you create your own Pixi app with WebGPU. See [Renderers](https://pixi-silk.schmooky.dev/docs/renderers/) |
 | `pixi-silk/webgl1` | `enableWebGL1()`, the WebGL1 shaders | you want silk to draw where Pixi falls back to WebGL1. See [Renderers](https://pixi-silk.schmooky.dev/docs/renderers/#draw-on-webgl1) |
+| `pixi-silk/canvas` | `enableCanvas()`, the Canvas 2D pipe | you run Pixi's Canvas renderer, or want silk to draw where there is no WebGL at all. See [Renderers](https://pixi-silk.schmooky.dev/docs/renderers/#draw-on-canvas-2d) |
 | `pixi-silk/signal` | `signal`, `computed`, `watch`, `batch` | you read or write widget state, which is kept in signals |
 
 ### Text, layout and effects
@@ -3627,10 +3630,11 @@ and `createSilkApp` turns pixel rounding off. The [sub-pixel experiment](https:/
 URL: https://pixi-silk.schmooky.dev/docs/renderers/
 Area: Reference
 
-> pixi-silk renders on WebGL2 by default, on WebGPU when you ask for it, and on WebGL1 when you opt in. How to pick one, set up your own Pixi app and turn on batching.
+> pixi-silk renders on WebGL2 by default, on WebGPU when you ask, and on WebGL1 or Canvas 2D when you opt in. How to pick one, set up your app and turn on batching.
 
 pixi-silk renders on WebGL2 by default and on WebGPU when you ask for it. Both run the same
-shader, a GLSL program and its WGSL port, so a scene looks the same on either.
+shader, a GLSL program and its WGSL port, so a scene looks the same on either. WebGL1 and Pixi's
+Canvas renderer are opt-in fallbacks.
 
 Live demo `webgpu`: source at https://github.com/schmooky/pixi-silk/blob/main/apps/site/src/demos/webgpu.demo.ts
 
@@ -3739,6 +3743,92 @@ devices.
   SwiftShader) and on Direct3D 11 (WARP) in CI. They have not run on WebGL1-only hardware, where
   limits, compile time and speed may differ.
 
+### Draw on Canvas 2D
+
+PixiJS 8.16 added a Canvas renderer, which draws with Canvas 2D and runs no shaders. Pixi marks it
+experimental. Silk shapes are shader programs, so without help they draw nothing there.
+`pixi-silk/canvas` adds a render pipe that reads the same shape records the shaders read and draws
+them again with Canvas 2D paths, gradients and shadows. Scene code stays the same.
+
+`createSilkApp` loads it when Pixi starts the Canvas renderer:
+
+```ts
+
+const silk = await createSilkApp({ parent: document.body, preference: 'canvas' });
+
+silk.app.renderer.name; // 'canvas'
+silk.app.stage.addChild(new SilkGraphics().roundRect(20, 20, 160, 90, 24, 1).fill(0x30d158));
+```
+
+In your own Pixi app, call `enableCanvas()` once. It can run before or after `app.init()`, and it
+does nothing on WebGL and WebGPU:
+
+```ts
+
+const app = new Application();
+
+await app.init({ preference: 'canvas' });
+enableCanvas();
+app.stage.addChild(new SilkGraphics().circle(60, 60, 40).fill(0x30d158));
+```
+
+Without the call, silk objects draw nothing on the Canvas renderer and log an error once. The
+module is its own entry point, about 14 kB minified and gzipped, so apps on WebGL or WebGPU do not
+ship it.
+
+#### What draws on Canvas
+
+The shader stays the reference. On Canvas the browser anti-aliases the edges, so they can sit a
+fraction of a pixel from where the distance field puts them.
+
+| Feature | On Canvas | How |
+|---|---|---|
+| Rects, per-corner radii, squircles, pills, circles, ellipses, arcs, sectors, hearts, stars, polygons, triangles, paths, areas | works | one `Path2D` per shape, kept until the object changes. Squircle corners are Bezier curves fitted to the shader's superellipse |
+| Fills and strokes, `inside` / `center` / `outside` alignment, caps, joins, miter limit | works | aligned strokes are drawn twice as wide and clipped to the shape, or to everything but the shape |
+| Dashes and `dashOffset`, tapered polylines | works | `setLineDash`. Tapered strokes are filled outlines, one piece per dash |
+| Linear, radial and conic gradients, on fills and strokes | works | the OKLab ramp becomes up to 64 colour stops, within 1.5 of 255 of the ramp. `repeat` and `reflect` unroll the stops over the shape, up to 48 periods |
+| `blur`, soft shadows, glows, `spread`, `Glow` and `neon()` | works | a Canvas shadow of the shape, drawn off screen. A blur wide next to its shape is stacked from level sets, to follow the distance field as the shader does |
+| Inner shadows | works | three offscreen layers. The blur is a picture blur, which reaches a little further into sharp tips |
+| Shape operations (`union`, `subtract`, `intersect`, `exclude`, nested), and strokes of the result | works | offscreen layers combined with `destination-in` and `destination-out` |
+| `blend: 'add'`, tint, alpha, transforms, hit testing, the UI widgets | works | hit testing never touches the renderer |
+| `SilkText` and `drawText()` | degrades | drawn with `fillText` in the same font from the same layout, so letters keep their places. Outlines and a positive `dilate` are `strokeText`, shadows are Canvas shadows. A negative `dilate` and `aaWidth` do nothing. Stems can look a little heavier or lighter than the distance field |
+| Mesh gradients | degrades | a 61 x 61 picture of the gradient, scaled over the shape |
+| Gradients along a path (`along`) | degrades | arcs get a conic gradient. Polylines are stroked piece by piece, each with its own linear gradient |
+| Progressive blur | degrades | six blur levels, cross-faded along the angle |
+| A `SilkGraphics` as a `mask` | degrades | the filled shapes of the mask become a clip path with a hard edge. Blur and opacity of the mask do nothing, and of the shape operations only `union` is followed |
+| `Glass` | degrades | the frosted fill without the backdrop: no blur, refraction or dispersion |
+| Hairlines (`minStrokePx`) and `aaWidth` | degrades | Canvas draws a stroke thinner than a pixel fainter instead of keeping it a pixel wide |
+| Dithering (`dither`) | off | gradients and blurs are not dithered |
+| The shaded tip of a round arc (`tipShadow`) | off | the tip is drawn flat |
+| Baked localized text (`pixi-silk/i18n/pixi`) | off | `Silk` and `SilkMessage` draw nothing: the atlas pages hold distance fields, which Canvas cannot sample |
+| Batching | off | `enableSilkBatching()` has no effect. Every shape is a path draw of its own |
+| Pixi filters on silk objects | as Pixi | the Canvas renderer only runs filters that have a CSS filter |
+
+#### What it costs
+
+Plain fills and strokes cost about what Pixi's own `Graphics` costs on Canvas. Blur, spread, inner
+shadows, shape operations and uneven stroke alignments go through offscreen layers and cost much
+more. To keep that off the frame, the pipe keeps the finished picture of every such shape that
+holds still. A shape drawn with the same scale, rotation and tint as the frame before is copied
+from its picture, and moving it is free. Turning or scaling it draws it again.
+
+Frame cost of 2000 objects at 1024 x 768 in headless Chrome on an Apple M4
+(`pnpm check:canvas --bench`), median ms per frame with the pixels read back:
+
+| Scene | WebGL2 | WebGL2, batched | Canvas |
+|---|---|---|---|
+| Fills, strokes and gradients, every object turning | 16 | 10 | 19 |
+| The same with 400 blurred shadows, every object turning | 15 | 13 | 129 |
+| The same with 400 blurred shadows, nothing turning | 15 | 12 | 17 |
+
+So keep blurred and combined shapes still on Canvas, or animate their position only. For a panel
+with many effects that turns or scales as one, set Pixi's `cacheAsTexture()` on its container.
+
+`pnpm build && pnpm check:canvas` draws 32 scenes on WebGL2 and on Canvas and compares them. The
+mean difference per colour channel stays under 1.5 of 255 for the rows marked "works", and under
+6 for the rows marked "degrades". Add `?renderer=canvas` to a docs URL to run every demo on that
+page on Canvas.
+
 ### Batch objects into one draw
 
 Batching is off by default. Call `enableSilkBatching()` before you create the objects:
@@ -3749,7 +3839,7 @@ enableSilkBatching();
 const dot = new SilkGraphics().circle(0, 0, 4).fill(0x0a84ff);
 ```
 
-It works on WebGL2 and on WebGPU, not on WebGL1. On WebGPU it also needs `enableWebGPU()`, which
+It works on WebGL2 and on WebGPU, not on WebGL1 or Canvas. On WebGPU it also needs `enableWebGPU()`, which
 `createSilkApp` calls for you. [Performance](https://pixi-silk.schmooky.dev/docs/performance/#batch-many-objects) says what breaks a batch.
 
 ### Glass on both renderers
@@ -4483,6 +4573,1378 @@ gives them their box as if they were not rotated.
 ---
 
 # API reference
+
+## Painter (Class, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/classes/Painter/
+
+```ts
+import { Painter } from 'pixi-silk/canvas';
+```
+
+Draws [Item](https://pixi-silk.schmooky.dev/api/canvas/interfaces/Item/)s on a Canvas 2D context. One painter serves a renderer: it owns the
+offscreen layers and the gradient styles, and `begin` points it at a target for one object.
+
+### Constructors
+
+#### Constructor
+
+```ts
+new Painter(create: (w: number, h: number) => HTMLCanvasElement): Painter;
+```
+
+`create` makes the offscreen canvases (the pipe passes Pixi's DOM adapter).
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `create` | (`w`: `number`, `h`: `number`) => `HTMLCanvasElement` |
+
+##### Returns
+
+`Painter`
+
+### Properties
+
+| Property | Type | Default value | Description | Defined in |
+| ------ | ------ | ------ | ------ | ------ |
+|  `alpha` | `number` | `1` | Opacity of the object, 0 to 1. | [packages/pixi-silk/src/canvas/paint.ts:130](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L130) |
+|  `cache` | `boolean` | `true` | Keeps the picture of every blurred, spread or combined item that holds still (same scale, rotation and tint as the frame before) and copies it instead of drawing it again. Moving such an item is free, turning or scaling it draws it again. Default true. | [packages/pixi-silk/src/canvas/paint.ts:142](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L142) |
+|  `ctx` | `CanvasRenderingContext2D` | `undefined` | The target context. | [packages/pixi-silk/src/canvas/paint.ts:126](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L126) |
+|  `glyphs` | \| ((`x`: `number`, `y`: `number`) => [`GlyphInk`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/GlyphInk/) \| `null`) \| `null` | `null` | Finds the font and character of a glyph cell. Set by the text module through the slot. | [packages/pixi-silk/src/canvas/paint.ts:136](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L136) |
+|  `meshes` | (`row`: `number`) => `Float32Array`\<`ArrayBufferLike`\> \| `null` | `undefined` | The 16 x 16 samples of a mesh gradient row, premultiplied. Set by the pipe. | [packages/pixi-silk/src/canvas/paint.ts:134](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L134) |
+|  `ramps` | (`row`: `number`) => [`Stops`](https://pixi-silk.schmooky.dev/api/canvas/types/Stops/) | `undefined` | Reduced ramp of an atlas row. Set by the pipe. | [packages/pixi-silk/src/canvas/paint.ts:132](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L132) |
+|  `scale` | `number` | `1` | Device pixels per local unit: the uniform scale of the transform. | [packages/pixi-silk/src/canvas/paint.ts:128](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L128) |
+
+### Methods
+
+#### begin()
+
+```ts
+begin(
+   ctx: CanvasRenderingContext2D, 
+   m: DeviceMatrix, 
+   alpha: number, 
+   r: number, 
+   g: number, 
+   b: number
+): void;
+```
+
+Points the painter at `ctx` for one object: its device transform, opacity, tint (red,
+green, blue from 0 to 1) and the composite operation of its blend mode.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `CanvasRenderingContext2D` |
+| `m` | [`DeviceMatrix`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/DeviceMatrix/) |
+| `alpha` | `number` |
+| `r` | `number` |
+| `g` | `number` |
+| `b` | `number` |
+
+##### Returns
+
+`void`
+
+***
+
+#### css()
+
+```ts
+css(
+   r: number, 
+   g: number, 
+   b: number, 
+   a: number
+): string;
+```
+
+CSS colour of a straight colour, multiplied by the object's tint.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `r` | `number` |
+| `g` | `number` |
+| `b` | `number` |
+| `a` | `number` |
+
+##### Returns
+
+`string`
+
+***
+
+#### destroy()
+
+```ts
+destroy(): void;
+```
+
+Frees the offscreen layers.
+
+##### Returns
+
+`void`
+
+***
+
+#### draw()
+
+```ts
+draw(item: Item): void;
+```
+
+Draws one item on the target.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `item` | [`Item`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/Item/) |
+
+##### Returns
+
+`void`
+
+***
+
+#### gradient()
+
+```ts
+gradient(
+   kind: number, 
+   row: number, 
+   extend: number, 
+   g: ArrayLike<number>, 
+   bounds: ArrayLike<number>, 
+   mul: ArrayLike<number>
+): CanvasStyle | null;
+```
+
+A fill or stroke style for a gradient of the atlas, or null when Canvas cannot draw that
+kind. `mul` multiplies the ramp (red, green, blue, alpha), and the tint is applied on top.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `kind` | `number` |
+| `row` | `number` |
+| `extend` | `number` |
+| `g` | `ArrayLike`\<`number`\> |
+| `bounds` | `ArrayLike`\<`number`\> |
+| `mul` | `ArrayLike`\<`number`\> |
+
+##### Returns
+
+[`CanvasStyle`](https://pixi-silk.schmooky.dev/api/canvas/types/CanvasStyle/) \| `null`
+
+***
+
+#### shadow()
+
+```ts
+shadow(
+   color: string, 
+   sigma: number, 
+   dx: number, 
+   dy: number, 
+   draw: (ctx: CanvasRenderingContext2D) => void, 
+   bounds?: ArrayLike<number>
+): void;
+```
+
+Draws what `draw` paints as a blurred shadow in `color`: `sigma` is the standard deviation
+and (`dx`, `dy`) the offset, in local units. `draw` gets a context with the local
+transform and must paint opaque.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `color` | `string` |
+| `sigma` | `number` |
+| `dx` | `number` |
+| `dy` | `number` |
+| `draw` | (`ctx`: `CanvasRenderingContext2D`) => `void` |
+| `bounds?` | `ArrayLike`\<`number`\> |
+
+##### Returns
+
+`void`
+
+## PathData (Class, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/classes/PathData/
+
+```ts
+import { PathData } from 'pixi-silk/canvas';
+```
+
+A path recorded as numbers: a command id from [Cmd](https://pixi-silk.schmooky.dev/api/canvas/variables/Cmd/), then its arguments. It is what the
+decoder keeps per record, so a path costs one array, and `Path2D` objects are made from it only
+in a browser.
+
+### Implements
+
+- [`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/)
+
+### Constructors
+
+#### Constructor
+
+```ts
+new PathData(): PathData;
+```
+
+##### Returns
+
+`PathData`
+
+### Properties
+
+| Property | Modifier | Type | Default value | Description | Defined in |
+| ------ | ------ | ------ | ------ | ------ | ------ |
+|  `d` | `readonly` | `number`[] | `[]` | The commands, flat. | [packages/pixi-silk/src/canvas/shapes.ts:53](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/shapes.ts#L53) |
+
+### Accessors
+
+#### empty
+
+##### Get Signature
+
+```ts
+get empty(): boolean;
+```
+
+True when nothing was recorded.
+
+##### Returns
+
+`boolean`
+
+### Methods
+
+#### arc()
+
+```ts
+arc(
+   cx: number, 
+   cy: number, 
+   r: number, 
+   a0: number, 
+   a1: number, 
+   ccw?: boolean
+): void;
+```
+
+Circular arc around (cx, cy), radians.
+
+##### Parameters
+
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `cx` | `number` | `undefined` |
+| `cy` | `number` | `undefined` |
+| `r` | `number` | `undefined` |
+| `a0` | `number` | `undefined` |
+| `a1` | `number` | `undefined` |
+| `ccw` | `boolean` | `false` |
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+[`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/).[`arc`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/#arc)
+
+***
+
+#### bezierCurveTo()
+
+```ts
+bezierCurveTo(
+   c1x: number, 
+   c1y: number, 
+   c2x: number, 
+   c2y: number, 
+   x: number, 
+   y: number
+): void;
+```
+
+Cubic Bezier through two control points to (x, y).
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `c1x` | `number` |
+| `c1y` | `number` |
+| `c2x` | `number` |
+| `c2y` | `number` |
+| `x` | `number` |
+| `y` | `number` |
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+[`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/).[`bezierCurveTo`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/#beziercurveto)
+
+***
+
+#### closePath()
+
+```ts
+closePath(): void;
+```
+
+Closes the current subpath.
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+[`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/).[`closePath`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/#closepath)
+
+***
+
+#### ellipse()
+
+```ts
+ellipse(
+   cx: number, 
+   cy: number, 
+   rx: number, 
+   ry: number, 
+   rot: number, 
+   a0: number, 
+   a1: number, 
+   ccw?: boolean
+): void;
+```
+
+Elliptical arc around (cx, cy) with its axes turned by `rot`.
+
+##### Parameters
+
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `cx` | `number` | `undefined` |
+| `cy` | `number` | `undefined` |
+| `rx` | `number` | `undefined` |
+| `ry` | `number` | `undefined` |
+| `rot` | `number` | `undefined` |
+| `a0` | `number` | `undefined` |
+| `a1` | `number` | `undefined` |
+| `ccw` | `boolean` | `false` |
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+[`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/).[`ellipse`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/#ellipse)
+
+***
+
+#### lineTo()
+
+```ts
+lineTo(x: number, y: number): void;
+```
+
+Straight line to (x, y).
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `x` | `number` |
+| `y` | `number` |
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+[`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/).[`lineTo`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/#lineto)
+
+***
+
+#### moveTo()
+
+```ts
+moveTo(x: number, y: number): void;
+```
+
+Starts a subpath at (x, y).
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `x` | `number` |
+| `y` | `number` |
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+[`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/).[`moveTo`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/#moveto)
+
+## SilkCanvasPipe (Class, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/classes/SilkCanvasPipe/
+
+```ts
+import { SilkCanvasPipe } from 'pixi-silk/canvas';
+```
+
+Render pipe that draws SilkGraphics (and SilkText) on Pixi's Canvas renderer. It reads the same
+instance records the WebGL and WebGPU programs read, and redraws them with Canvas 2D paths,
+gradients and shadows. [enableCanvas](https://pixi-silk.schmooky.dev/api/canvas/functions/enableCanvas/) installs it under the pipe name `silk`.
+
+Each object is decoded once per change and its paths are kept, so a static object costs its
+fills and strokes only. There is no batching: every shape is a draw of its own.
+
+### Implements
+
+- `RenderPipe`\<`Container`\>
+
+### Constructors
+
+#### Constructor
+
+```ts
+new SilkCanvasPipe(renderer: Renderer): SilkCanvasPipe;
+```
+
+Created once per renderer, by `enableCanvas()` or by Pixi's extensions.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `renderer` | `Renderer` |
+
+##### Returns
+
+`SilkCanvasPipe`
+
+### Properties
+
+| Property | Modifier | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ | ------ |
+|  `extension` | `static` | \{ `name`: `string`; `type`: `ExtensionType`[]; \} | Pixi extension metadata, for `extensions.add(SilkCanvasPipe)` if you register it yourself. | [packages/pixi-silk/src/canvas/pipe.ts:66](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/pipe.ts#L66) |
+| `extension.name` | `public` | `string` | Key in `renderer.renderPipes`, and the `renderPipeId` of silk objects on Canvas. | [packages/pixi-silk/src/canvas/pipe.ts:70](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/pipe.ts#L70) |
+| `extension.type` | `public` | `ExtensionType`[] | Renderer pipe list the pipe joins. | [packages/pixi-silk/src/canvas/pipe.ts:68](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/pipe.ts#L68) |
+
+### Methods
+
+#### addRenderable()
+
+```ts
+addRenderable(view: Container, set: InstructionSet): void;
+```
+
+Adds `view` to the instruction set as a draw of its own.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `view` | `Container` |
+| `set` | `InstructionSet` |
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+```ts
+RenderPipe.addRenderable
+```
+
+***
+
+#### execute()
+
+```ts
+execute(object: Container): void;
+```
+
+Draws one object on the active Canvas 2D context.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `object` | `Container` |
+
+##### Returns
+
+`void`
+
+***
+
+#### updateRenderable()
+
+```ts
+updateRenderable(): void;
+```
+
+Nothing to do: the object is read again when it draws.
+
+##### Returns
+
+`void`
+
+##### Implementation of
+
+```ts
+RenderPipe.updateRenderable
+```
+
+***
+
+#### validateRenderable()
+
+```ts
+validateRenderable(): boolean;
+```
+
+Changes inside an object never need a rebuild of the instruction set.
+
+##### Returns
+
+`boolean`
+
+##### Implementation of
+
+```ts
+RenderPipe.validateRenderable
+```
+
+## decode (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/decode/
+
+```ts
+import { decode } from 'pixi-silk/canvas';
+```
+
+```ts
+function decode(
+   f: Float32Array, 
+   count: number, 
+   poly: Float32Array
+): Item[];
+```
+
+Decodes `count` instance records of `f` with the path texels `poly` into draw items, in paint
+order. Runs of records that make one shape come out as one item: the columns of an area, the
+segments of a tapered polyline and the chunks of a stroked path.
+
+### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `f` | `Float32Array` |
+| `count` | `number` |
+| `poly` | `Float32Array` |
+
+### Returns
+
+[`Item`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/Item/)[]
+
+## drawSilkText (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/drawSilkText/
+
+```ts
+import { drawSilkText } from 'pixi-silk/canvas';
+```
+
+```ts
+function drawSilkText(painter: Painter, text: CanvasText): void;
+```
+
+Draws a SilkText on Canvas 2D from the layout the shader path uses. The ink is `fillText`,
+the outline and a positive `dilate` are `strokeText` with round joins, and the shadow is a
+Canvas shadow. A negative `dilate` and `aaWidth` do nothing here. The painter must be set up
+for the object: `begin()` called and the context under the local transform.
+
+### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `painter` | [`Painter`](https://pixi-silk.schmooky.dev/api/canvas/classes/Painter/) |
+| `text` | [`CanvasText`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/CanvasText/) |
+
+### Returns
+
+`void`
+
+## enableCanvas (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/enableCanvas/
+
+```ts
+import { enableCanvas } from 'pixi-silk/canvas';
+```
+
+```ts
+function enableCanvas(): void;
+```
+
+Lets SilkGraphics and SilkText render on PixiJS's Canvas renderer, which draws with Canvas 2D
+and has no shaders. Each Canvas renderer then gets the `silk` pipe the first time it draws a
+silk object. So you can call this before or after you create the Application, and scene code
+stays the same. [createSilkApp](https://pixi-silk.schmooky.dev/api/functions/createSilkApp/) calls it for you when Pixi starts the Canvas renderer.
+It does nothing on WebGL and WebGPU, and it is safe to call again.
+
+Shapes, strokes, dashes, gradients, blur, shadows and shape operations draw with Canvas 2D
+paths. Edges are anti-aliased by the browser, not by a distance field, so thin strokes and
+small radii differ slightly from the GPU renderers. Dithering, `aaWidth` and the shaded tips of
+round arcs are off. The guide has the full table.
+
+### Returns
+
+`void`
+
+### Example
+
+```ts
+import { SilkGraphics } from 'pixi-silk';
+import { enableCanvas } from 'pixi-silk/canvas';
+import { Application } from 'pixi.js';
+
+enableCanvas();
+const app = new Application();
+await app.init({ preference: 'canvas' });
+app.stage.addChild(new SilkGraphics().circle(50, 50, 40).fill(0x30d158));
+```
+
+## gradientSpec (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/gradientSpec/
+
+```ts
+import { gradientSpec } from 'pixi-silk/canvas';
+```
+
+```ts
+function gradientSpec(
+   kind: number, 
+   extend: number, 
+   g: ArrayLike<number>, 
+   stops: Stops, 
+   bounds: ArrayLike<number>
+): GradientSpec | null;
+```
+
+Maps a gradient of a record to Canvas. `kind` (a `GradKind`), `extend` and the geometry `g`
+are as the shader reads them, and `stops` is the reduced ramp. `bounds` is what is painted, in
+local units: it says how far a tiled gradient has to reach. Returns null for kinds Canvas has
+no gradient for (path and mesh gradients are drawn another way).
+
+### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `kind` | `number` |
+| `extend` | `number` |
+| `g` | `ArrayLike`\<`number`\> |
+| `stops` | [`Stops`](https://pixi-silk.schmooky.dev/api/canvas/types/Stops/) |
+| `bounds` | `ArrayLike`\<`number`\> |
+
+### Returns
+
+[`GradientSpec`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/GradientSpec/) \| `null`
+
+## isCanvas (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/isCanvas/
+
+```ts
+import { isCanvas } from 'pixi-silk/canvas';
+```
+
+```ts
+function isCanvas(renderer: Renderer): boolean;
+```
+
+Whether `renderer` is Pixi's Canvas renderer (`preference: 'canvas'`, PixiJS 8.16 or later).
+
+### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `renderer` | `Renderer` |
+
+### Returns
+
+`boolean`
+
+## isCanvasEnabled (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/isCanvasEnabled/
+
+```ts
+import { isCanvasEnabled } from 'pixi-silk/canvas';
+```
+
+```ts
+function isCanvasEnabled(): boolean;
+```
+
+Whether [enableCanvas](https://pixi-silk.schmooky.dev/api/canvas/functions/enableCanvas/) has run, so Canvas renderers draw silk objects.
+
+### Returns
+
+`boolean`
+
+## rampStops (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/rampStops/
+
+```ts
+import { rampStops } from 'pixi-silk/canvas';
+```
+
+```ts
+function rampStops(
+   ramp: ArrayLike<number>, 
+   tolerance?: number, 
+   max?: number
+): Stops;
+```
+
+Reduces a ramp of 256 premultiplied samples to colour stops. Between two stops a straight line
+stays within `tolerance` of every sample in every channel, so hard edges keep both their sides
+and smooth ramps need few stops. At most `max` stops.
+
+### Parameters
+
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `ramp` | `ArrayLike`\<`number`\> | `undefined` |
+| `tolerance` | `number` | `...` |
+| `max` | `number` | `64` |
+
+### Returns
+
+[`Stops`](https://pixi-silk.schmooky.dev/api/canvas/types/Stops/)
+
+## replay (Function, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/functions/replay/
+
+```ts
+import { replay } from 'pixi-silk/canvas';
+```
+
+```ts
+function replay(d: readonly number[], sink: PathSink): void;
+```
+
+Plays recorded commands into `sink`: a `Path2D`, a context or another [PathData](https://pixi-silk.schmooky.dev/api/canvas/classes/PathData/).
+
+### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `d` | readonly `number`[] |
+| `sink` | [`PathSink`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/) |
+
+### Returns
+
+`void`
+
+## CanvasText (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/CanvasText/
+
+```ts
+import type { CanvasText } from 'pixi-silk/canvas';
+```
+
+What `pixi-silk/canvas` draws a SilkText from: its laid out glyphs and its paint. The text
+module hands it over, and the Canvas module holds the drawing code.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `dilate` | `number` | How far the glyphs grow, local units. A negative value does nothing on Canvas. | [packages/pixi-silk/src/shader-slot.ts:99](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L99) |
+|  `font` | `string` | CSS font shorthand at the size the text is drawn at. | [packages/pixi-silk/src/shader-slot.ts:97](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L97) |
+|  `glyphs` | readonly \{ `char`: `string`; `inline?`: `string`; `x`: `number`; `y`: `number`; \}[] | The glyphs where the layout put them: pen position on the baseline, relative to (`x`, `y`). | [packages/pixi-silk/src/shader-slot.ts:87](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L87) |
+|  `height` | `number` | Height of the text box. | [packages/pixi-silk/src/shader-slot.ts:95](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L95) |
+|  `shadowX` | `number` | Shadow offset to the right, local units. | [packages/pixi-silk/src/shader-slot.ts:101](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L101) |
+|  `shadowY` | `number` | Shadow offset down, local units. | [packages/pixi-silk/src/shader-slot.ts:103](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L103) |
+|  `uniforms` | `Record`\<`string`, `Float32Array`\> | The uniforms of the text shader: `uFill`, `uPaint`, `uGrad`, `uOutline`, `uShadow`, `uFx`. | [packages/pixi-silk/src/shader-slot.ts:105](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L105) |
+|  `width` | `number` | Width of the text box. | [packages/pixi-silk/src/shader-slot.ts:93](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L93) |
+|  `x` | `number` | Left edge of the text box, local units. | [packages/pixi-silk/src/shader-slot.ts:89](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L89) |
+|  `y` | `number` | Top edge of the text box, local units. | [packages/pixi-silk/src/shader-slot.ts:91](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L91) |
+
+## DeviceMatrix (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/DeviceMatrix/
+
+```ts
+import type { DeviceMatrix } from 'pixi-silk/canvas';
+```
+
+A device transform: local units to pixels of the target canvas.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `a` | `number` | x scale. | [packages/pixi-silk/src/canvas/paint.ts:27](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L27) |
+|  `b` | `number` | y skew. | [packages/pixi-silk/src/canvas/paint.ts:29](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L29) |
+|  `c` | `number` | x skew. | [packages/pixi-silk/src/canvas/paint.ts:31](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L31) |
+|  `d` | `number` | y scale. | [packages/pixi-silk/src/canvas/paint.ts:33](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L33) |
+|  `tx` | `number` | x translation. | [packages/pixi-silk/src/canvas/paint.ts:35](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L35) |
+|  `ty` | `number` | y translation. | [packages/pixi-silk/src/canvas/paint.ts:37](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/paint.ts#L37) |
+
+## GlyphInk (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/GlyphInk/
+
+```ts
+import type { GlyphInk } from 'pixi-silk/canvas';
+```
+
+What the Canvas renderer needs to draw an atlas glyph as text.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `char` | `string` | The character, or the run of joined letters, of the cell. | [packages/pixi-silk/src/shader-slot.ts:74](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L74) |
+|  `left` | `number` | Left edge of the cell relative to the pen position. | [packages/pixi-silk/src/shader-slot.ts:76](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L76) |
+|  `size` | `number` | Font size the atlas bakes at, which `left` and `top` are measured in. | [packages/pixi-silk/src/shader-slot.ts:72](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L72) |
+|  `top` | `number` | Top edge of the cell relative to the baseline. | [packages/pixi-silk/src/shader-slot.ts:78](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/shader-slot.ts#L78) |
+
+### Methods
+
+#### font()
+
+```ts
+font(px: number): string;
+```
+
+CSS font shorthand at a size in pixels.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `px` | `number` |
+
+##### Returns
+
+`string`
+
+## GradRef (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/GradRef/
+
+```ts
+import type { GradRef } from 'pixi-silk/canvas';
+```
+
+A gradient of a record: its kind, atlas row, extend mode and geometry, as the shader gets them.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `extend` | `number` | An `Extend` id: pad, repeat or reflect. | [packages/pixi-silk/src/canvas/decode.ts:29](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L29) |
+|  `g` | \[`number`, `number`, `number`, `number`\] | Geometry in local units, as `Gradient.resolve` wrote it. | [packages/pixi-silk/src/canvas/decode.ts:31](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L31) |
+|  `kind` | `number` | A `GradKind` id. | [packages/pixi-silk/src/canvas/decode.ts:25](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L25) |
+|  `row` | `number` | Row of the gradient atlas that holds the baked ramp. | [packages/pixi-silk/src/canvas/decode.ts:27](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L27) |
+
+## GradientSpec (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/GradientSpec/
+
+```ts
+import type { GradientSpec } from 'pixi-silk/canvas';
+```
+
+A gradient ready for Canvas: which constructor to call, its arguments and its stops.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `geo` | `number`[] | Constructor arguments. Linear: x0, y0, x1, y1. Radial: cx, cy, r0, r1 (both circles share the centre). Conic: start angle, cx, cy. | [packages/pixi-silk/src/canvas/ramp.ts:156](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/ramp.ts#L156) |
+|  `stops` | [`Stops`](https://pixi-silk.schmooky.dev/api/canvas/types/Stops/) | Stops with positions as fractions from 0 to 1, in order. | [packages/pixi-silk/src/canvas/ramp.ts:158](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/ramp.ts#L158) |
+|  `type` | `"linear"` \| `"radial"` \| `"conic"` | `linear`, `radial` or `conic`. | [packages/pixi-silk/src/canvas/ramp.ts:151](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/ramp.ts#L151) |
+
+## Item (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/Item/
+
+```ts
+import type { Item } from 'pixi-silk/canvas';
+```
+
+One thing to draw: a decoded record, or a run of records that make one shape.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `add` | `boolean` | Plus-lighter blending. | [packages/pixi-silk/src/canvas/decode.ts:148](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L148) |
+|  `arc` | \[`number`, `number`, `number`, `number`, `number`\] \| `null` | Centre, radius, start and sweep of an arc (open items made from `Prim.Arc`), else null. | [packages/pixi-silk/src/canvas/decode.ts:158](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L158) |
+|  `blur` | `number` | Gaussian blur, standard deviation in local units. | [packages/pixi-silk/src/canvas/decode.ts:140](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L140) |
+|  `blurAngle` | `number` | Direction of a progressive blur, radians. | [packages/pixi-silk/src/canvas/decode.ts:144](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L144) |
+|  `blurTo` | `number` | End of a progressive blur, or -1 for a uniform one. | [packages/pixi-silk/src/canvas/decode.ts:142](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L142) |
+|  `bounds` | \[`number`, `number`, `number`, `number`\] | Bounds in local units, with stroke and blur: minX, minY, maxX, maxY. | [packages/pixi-silk/src/canvas/decode.ts:150](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L150) |
+|  `dx` | `number` | Offset of an inner shadow. | [packages/pixi-silk/src/canvas/decode.ts:152](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L152) |
+|  `dy` | `number` | Offset of an inner shadow. | [packages/pixi-silk/src/canvas/decode.ts:154](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L154) |
+|  `fill` | [`PaintRef`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PaintRef/) \| `null` | Fill paint, or null. An inner shadow keeps its colour here. | [packages/pixi-silk/src/canvas/decode.ts:136](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L136) |
+|  `geom` | [`Geom`](https://pixi-silk.schmooky.dev/api/canvas/types/Geom/) | The region (closed, inner, taper) or the centre line (open). | [packages/pixi-silk/src/canvas/decode.ts:134](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L134) |
+|  `kind` | `number` | One of [Kind](https://pixi-silk.schmooky.dev/api/canvas/variables/Kind/). | [packages/pixi-silk/src/canvas/decode.ts:132](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L132) |
+|  `lines` | [`Line`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/Line/)[] \| `null` | Subpaths of a stroked path (open items made from `Prim.Path`), else null. | [packages/pixi-silk/src/canvas/decode.ts:156](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L156) |
+|  `spread` | `number` | Grows the shape before it is blurred. Negative shrinks it. | [packages/pixi-silk/src/canvas/decode.ts:146](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L146) |
+|  `stroke` | [`StrokeRef`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/StrokeRef/) \| `null` | Stroke, or null. | [packages/pixi-silk/src/canvas/decode.ts:138](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L138) |
+|  `taper` | `number`[] \| `null` | Segments of a tapered stroke, eight numbers each: ax, ay, ra, bx, by, rb, and the lengths along the path at a and b as fractions of the whole. Null for other items. | [packages/pixi-silk/src/canvas/decode.ts:163](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L163) |
+
+## Line (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/Line/
+
+```ts
+import type { Line } from 'pixi-silk/canvas';
+```
+
+A subpath of a stroked path, kept for dashes that stretch and for gradients along the line.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `closed` | `boolean` | Whether the last point joins the first. | [packages/pixi-silk/src/canvas/decode.ts:112](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L112) |
+|  `dashScale` | `number` | Factor the dash pattern is stretched by so it tiles on a closed subpath. | [packages/pixi-silk/src/canvas/decode.ts:114](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L114) |
+|  `pts` | `number`[] | Points, x and y in turn. | [packages/pixi-silk/src/canvas/decode.ts:110](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L110) |
+
+## PaintRef (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/PaintRef/
+
+```ts
+import type { PaintRef } from 'pixi-silk/canvas';
+```
+
+A colour of a record, not premultiplied, 0 to 1, and the gradient it tints if it has one.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `a` | `number` | Opacity. | [packages/pixi-silk/src/canvas/decode.ts:43](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L43) |
+|  `b` | `number` | Blue. | [packages/pixi-silk/src/canvas/decode.ts:41](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L41) |
+|  `g` | `number` | Green. | [packages/pixi-silk/src/canvas/decode.ts:39](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L39) |
+|  `grad` | [`GradRef`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/GradRef/) \| `null` | Gradient this colour multiplies, or null for a flat colour. | [packages/pixi-silk/src/canvas/decode.ts:45](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L45) |
+|  `r` | `number` | Red. | [packages/pixi-silk/src/canvas/decode.ts:37](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L37) |
+
+## PathSink (Interface in pixi-silk/canvas, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/PathSink/
+
+```ts
+import type { PathSink } from 'pixi-silk/canvas';
+```
+
+The subset of `Path2D` and `CanvasRenderingContext2D` the builders call.
+
+### Methods
+
+#### arc()
+
+```ts
+arc(
+   cx: number, 
+   cy: number, 
+   r: number, 
+   a0: number, 
+   a1: number, 
+   ccw?: boolean
+): void;
+```
+
+Circular arc around (cx, cy), radians, clockwise on screen unless `ccw`.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `cx` | `number` |
+| `cy` | `number` |
+| `r` | `number` |
+| `a0` | `number` |
+| `a1` | `number` |
+| `ccw?` | `boolean` |
+
+##### Returns
+
+`void`
+
+***
+
+#### bezierCurveTo()
+
+```ts
+bezierCurveTo(
+   c1x: number, 
+   c1y: number, 
+   c2x: number, 
+   c2y: number, 
+   x: number, 
+   y: number
+): void;
+```
+
+Cubic Bezier through two control points to (x, y).
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `c1x` | `number` |
+| `c1y` | `number` |
+| `c2x` | `number` |
+| `c2y` | `number` |
+| `x` | `number` |
+| `y` | `number` |
+
+##### Returns
+
+`void`
+
+***
+
+#### closePath()
+
+```ts
+closePath(): void;
+```
+
+Closes the current subpath.
+
+##### Returns
+
+`void`
+
+***
+
+#### ellipse()
+
+```ts
+ellipse(
+   cx: number, 
+   cy: number, 
+   rx: number, 
+   ry: number, 
+   rot: number, 
+   a0: number, 
+   a1: number, 
+   ccw?: boolean
+): void;
+```
+
+Elliptical arc around (cx, cy) with its axes turned by `rot`.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `cx` | `number` |
+| `cy` | `number` |
+| `rx` | `number` |
+| `ry` | `number` |
+| `rot` | `number` |
+| `a0` | `number` |
+| `a1` | `number` |
+| `ccw?` | `boolean` |
+
+##### Returns
+
+`void`
+
+***
+
+#### lineTo()
+
+```ts
+lineTo(x: number, y: number): void;
+```
+
+Straight line to (x, y).
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `x` | `number` |
+| `y` | `number` |
+
+##### Returns
+
+`void`
+
+***
+
+#### moveTo()
+
+```ts
+moveTo(x: number, y: number): void;
+```
+
+Starts a subpath at (x, y).
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `x` | `number` |
+| `y` | `number` |
+
+##### Returns
+
+`void`
+
+## StrokeRef (Interface, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/interfaces/StrokeRef/
+
+```ts
+import type { StrokeRef } from 'pixi-silk/canvas';
+```
+
+The stroke of a record.
+
+### Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+|  `align` | `number` | -1 inside, 0 centred, +1 outside the outline of a closed shape. | [packages/pixi-silk/src/canvas/decode.ts:55](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L55) |
+|  `cap0` | `number` | Start cap, a `Cap` id. Dashes use it at both ends. | [packages/pixi-silk/src/canvas/decode.ts:57](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L57) |
+|  `cap1` | `number` | End cap, a `Cap` id. | [packages/pixi-silk/src/canvas/decode.ts:59](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L59) |
+|  `dash` | \[`number`, `number`\] \| `null` | Dash and gap lengths, or null for a solid line. | [packages/pixi-silk/src/canvas/decode.ts:65](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L65) |
+|  `dashOffset` | `number` | Shift of the dash pattern along the path. | [packages/pixi-silk/src/canvas/decode.ts:67](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L67) |
+|  `join` | `number` | A `Join` id. Outlines of closed shapes are round: they follow the distance field. | [packages/pixi-silk/src/canvas/decode.ts:61](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L61) |
+|  `miterLimit` | `number` | Miter limit, in half widths as in Canvas 2D. | [packages/pixi-silk/src/canvas/decode.ts:63](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L63) |
+|  `paint` | [`PaintRef`](https://pixi-silk.schmooky.dev/api/canvas/interfaces/PaintRef/) | Colour or gradient. | [packages/pixi-silk/src/canvas/decode.ts:51](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L51) |
+|  `width` | `number` | Width in local units. | [packages/pixi-silk/src/canvas/decode.ts:53](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L53) |
+
+## CanvasStyle (Type, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/types/CanvasStyle/
+
+```ts
+import type { CanvasStyle } from 'pixi-silk/canvas';
+```
+
+```ts
+type CanvasStyle = string | CanvasGradient | CanvasPattern;
+```
+
+What Canvas 2D takes as `fillStyle` and `strokeStyle`: a CSS colour, a gradient or a pattern.
+
+## Geom (Type, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/types/Geom/
+
+```ts
+import type { Geom } from 'pixi-silk/canvas';
+```
+
+```ts
+type Geom = 
+  | {
+  d: number[];
+  evenodd: boolean;
+  t: "path";
+}
+  | {
+  cell: [number, number, number, number];
+  cx: number;
+  cy: number;
+  hh: number;
+  hw: number;
+  rot: number;
+  t: "glyph";
+}
+  | {
+  a: Geom;
+  b: Geom;
+  op: number;
+  t: "op";
+};
+```
+
+What a record covers: a path, a glyph cell of the text atlas, or two of them combined.
+
+### Union Members
+
+#### Type Literal
+
+```ts
+{
+  d: number[];
+  evenodd: boolean;
+  t: "path";
+}
+```
+
+| Name | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| `d` | `number`[] | The commands, flat. | [packages/pixi-silk/src/canvas/decode.ts:76](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L76) |
+| `evenodd` | `boolean` | Fill rule: true for paths and rings, which fill even-odd. | [packages/pixi-silk/src/canvas/decode.ts:78](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L78) |
+| `t` | `"path"` | Path commands (see `Cmd`). | [packages/pixi-silk/src/canvas/decode.ts:74](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L74) |
+
+***
+
+#### Type Literal
+
+```ts
+{
+  cell: [number, number, number, number];
+  cx: number;
+  cy: number;
+  hh: number;
+  hw: number;
+  rot: number;
+  t: "glyph";
+}
+```
+
+| Name | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| `cell` | \[`number`, `number`, `number`, `number`\] | The cell in atlas texels: x0, y0, x1, y1. | [packages/pixi-silk/src/canvas/decode.ts:94](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L94) |
+| `cx` | `number` | Centre x of the cell, local units. | [packages/pixi-silk/src/canvas/decode.ts:84](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L84) |
+| `cy` | `number` | Centre y. | [packages/pixi-silk/src/canvas/decode.ts:86](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L86) |
+| `hh` | `number` | Half height. | [packages/pixi-silk/src/canvas/decode.ts:90](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L90) |
+| `hw` | `number` | Half width. | [packages/pixi-silk/src/canvas/decode.ts:88](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L88) |
+| `rot` | `number` | Rotation in radians. | [packages/pixi-silk/src/canvas/decode.ts:92](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L92) |
+| `t` | `"glyph"` | A cell of the glyph atlas. | [packages/pixi-silk/src/canvas/decode.ts:82](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L82) |
+
+***
+
+#### Type Literal
+
+```ts
+{
+  a: Geom;
+  b: Geom;
+  op: number;
+  t: "op";
+}
+```
+
+| Name | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| `a` | `Geom` | First operand. | [packages/pixi-silk/src/canvas/decode.ts:102](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L102) |
+| `b` | `Geom` | Second operand. | [packages/pixi-silk/src/canvas/decode.ts:104](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L104) |
+| `op` | `number` | 0 union, 1 subtract, 2 intersect, 3 exclude. | [packages/pixi-silk/src/canvas/decode.ts:100](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L100) |
+| `t` | `"op"` | Two operands combined. | [packages/pixi-silk/src/canvas/decode.ts:98](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L98) |
+
+## Stops (Type, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/types/Stops/
+
+```ts
+import type { Stops } from 'pixi-silk/canvas';
+```
+
+```ts
+type Stops = number[];
+```
+
+Stops as flat numbers, five per stop: position, then premultiplied red, green, blue, alpha.
+
+## Cmd (Variable, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/variables/Cmd/
+
+```ts
+import { Cmd } from 'pixi-silk/canvas';
+```
+
+```ts
+const Cmd: {
+  Arc: 3;
+  Close: 5;
+  Cubic: 2;
+  Ellipse: 4;
+  Line: 1;
+  Move: 0;
+};
+```
+
+Command ids of a [PathData](https://pixi-silk.schmooky.dev/api/canvas/classes/PathData/) array. Each is followed by its arguments.
+
+### Type Declaration
+
+| Name | Type | Default value | Description | Defined in |
+| ------ | ------ | ------ | ------ | ------ |
+|  `Arc` | `3` | `3` | cx, cy, r, a0, a1, ccw (0 or 1) | [packages/pixi-silk/src/canvas/shapes.ts:36](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/shapes.ts#L36) |
+|  `Close` | `5` | `5` | no arguments | [packages/pixi-silk/src/canvas/shapes.ts:40](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/shapes.ts#L40) |
+|  `Cubic` | `2` | `2` | c1x, c1y, c2x, c2y, x, y | [packages/pixi-silk/src/canvas/shapes.ts:34](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/shapes.ts#L34) |
+|  `Ellipse` | `4` | `4` | cx, cy, rx, ry, rot, a0, a1, ccw (0 or 1) | [packages/pixi-silk/src/canvas/shapes.ts:38](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/shapes.ts#L38) |
+|  `Line` | `1` | `1` | x, y | [packages/pixi-silk/src/canvas/shapes.ts:32](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/shapes.ts#L32) |
+|  `Move` | `0` | `0` | x, y | [packages/pixi-silk/src/canvas/shapes.ts:30](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/shapes.ts#L30) |
+
+## Kind (Variable, `pixi-silk/canvas`)
+
+URL: https://pixi-silk.schmooky.dev/api/canvas/variables/Kind/
+
+```ts
+import { Kind } from 'pixi-silk/canvas';
+```
+
+```ts
+const Kind: {
+  Closed: 0;
+  Inner: 2;
+  Open: 1;
+  Taper: 3;
+};
+```
+
+Item kinds of [Item.kind](https://pixi-silk.schmooky.dev/api/canvas/interfaces/Item/#kind).
+
+### Type Declaration
+
+| Name | Type | Default value | Description | Defined in |
+| ------ | ------ | ------ | ------ | ------ |
+|  `Closed` | `0` | `0` | A closed region with a fill, a stroke along its outline, or both. | [packages/pixi-silk/src/canvas/decode.ts:120](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L120) |
+|  `Inner` | `2` | `2` | An inner shadow of a closed region. | [packages/pixi-silk/src/canvas/decode.ts:124](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L124) |
+|  `Open` | `1` | `1` | A centre line with a stroke: an arc or a path. | [packages/pixi-silk/src/canvas/decode.ts:122](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L122) |
+|  `Taper` | `3` | `3` | A tapered stroke: a region made of round-ended wedges, filled with the stroke paint. | [packages/pixi-silk/src/canvas/decode.ts:126](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/canvas/decode.ts#L126) |
 
 ## ConicGradient (Class, `pixi-silk`)
 
@@ -6825,10 +8287,10 @@ What [createSilkApp](https://pixi-silk.schmooky.dev/api/functions/createSilkApp/
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-|  `app` | `public` | `Application` | The Pixi application. | [packages/pixi-silk/src/app.ts:44](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L44) |
-|  `height` | `readonly` | `number` | Current height in CSS pixels. | [packages/pixi-silk/src/app.ts:48](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L48) |
-|  `resolution` | `readonly` | `number` | Current renderer resolution, in device pixels per CSS pixel. | [packages/pixi-silk/src/app.ts:50](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L50) |
-|  `width` | `readonly` | `number` | Current width in CSS pixels. | [packages/pixi-silk/src/app.ts:46](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L46) |
+|  `app` | `public` | `Application` | The Pixi application. | [packages/pixi-silk/src/app.ts:46](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L46) |
+|  `height` | `readonly` | `number` | Current height in CSS pixels. | [packages/pixi-silk/src/app.ts:50](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L50) |
+|  `resolution` | `readonly` | `number` | Current renderer resolution, in device pixels per CSS pixel. | [packages/pixi-silk/src/app.ts:52](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L52) |
+|  `width` | `readonly` | `number` | Current width in CSS pixels. | [packages/pixi-silk/src/app.ts:48](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L48) |
 
 ### Methods
 
@@ -6887,9 +8349,9 @@ Options of [createSilkApp](https://pixi-silk.schmooky.dev/api/functions/createSi
 |  `maxResolution?` | `number` | Upper bound for the resolution when it follows devicePixelRatio. Default 3. | - | [packages/pixi-silk/src/app.ts:8](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L8) |
 |  `onResize?` | (`width`: `number`, `height`: `number`, `resolution`: `number`) => `void` | Called after every size or resolution change, with the size in CSS pixels and the resolution. | - | [packages/pixi-silk/src/app.ts:12](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L12) |
 |  `parent` | `HTMLElement` | Element the canvas is appended to and fills. Give it a size in CSS, or the canvas is 1x1. | - | [packages/pixi-silk/src/app.ts:6](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L6) |
-|  `preference?` | `RendererPreference` \| `RendererPreference`[] | Which renderer Pixi tries first. Default `'webgl'` (WebGL2). Pass `'webgpu'` to use WebGPU where the browser has it. Pixi falls back to WebGL2 when it does not, and the app retries on WebGL2 when WebGPU is offered but fails to start (it logs a warning). On WebGPU the app loads the WGSL shader from `pixi-silk/webgpu` before it resolves, so SilkGraphics render on either. | `Partial.preference` | [packages/pixi-silk/src/app.ts:31](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L31) |
+|  `preference?` | `RendererPreference` \| `RendererPreference`[] | Which renderer Pixi tries first. Default `'webgl'` (WebGL2). Pass `'webgpu'` to use WebGPU where the browser has it. Pixi falls back to WebGL2 when it does not, and the app retries on WebGL2 when WebGPU is offered but fails to start (it logs a warning). On WebGPU the app loads the WGSL shader from `pixi-silk/webgpu` before it resolves, so SilkGraphics render on either. `'canvas'` starts Pixi's Canvas renderer (PixiJS 8.16 or later), and the app loads `pixi-silk/canvas` the same way. The retry on WebGL2 covers it too. | `Partial.preference` | [packages/pixi-silk/src/app.ts:33](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L33) |
 |  `touchAction?` | `string` | CSS touch-action for the canvas. Pixi sets `none`, which blocks page scrolling on touch screens. The default `pan-y pinch-zoom` lets pages scroll while taps and hovers still reach Pixi. Use `none` for canvases that handle drags themselves. | - | [packages/pixi-silk/src/app.ts:24](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L24) |
-|  `webgl1?` | (`renderer`: `Renderer`) => `unknown` | Opt-in WebGL1 support: pass `enableWebGL1` from `pixi-silk/webgl1`. Pixi falls back to a WebGL1 context when the browser has no WebGL2, and the app then calls this function before it resolves. Without it, silk shapes draw nothing on WebGL1 and the app logs an error. The option takes the function rather than a flag, so apps that leave it out do not ship the code. | - | [packages/pixi-silk/src/app.ts:38](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L38) |
+|  `webgl1?` | (`renderer`: `Renderer`) => `unknown` | Opt-in WebGL1 support: pass `enableWebGL1` from `pixi-silk/webgl1`. Pixi falls back to a WebGL1 context when the browser has no WebGL2, and the app then calls this function before it resolves. Without it, silk shapes draw nothing on WebGL1 and the app logs an error. The option takes the function rather than a flag, so apps that leave it out do not ship the code. | - | [packages/pixi-silk/src/app.ts:40](https://github.com/schmooky/pixi-silk/blob/main/packages/pixi-silk/src/app.ts#L40) |
 
 ## SilkGraphicsOptions (Interface, `pixi-silk`)
 

@@ -1,5 +1,5 @@
 import { BufferImageSource, DOMAdapter, type Shader } from 'pixi.js';
-import { setGlyphSource, silkGl1, silkGlyphs } from '../shader-slot';
+import { type GlyphInk, setGlyphSource, silkGl1, silkGlyphs } from '../shader-slot';
 import { sdfFromAlpha } from './edt';
 
 /** The font of a glyph: CSS family list, weight and style. Size does not matter, glyphs are baked at one size. */
@@ -232,6 +232,8 @@ export class SdfAtlas {
     private _dirty = false;
     private _ctx: GlyphContext | null;
     private _listening = false;
+    /** Cells by their top left texel, for {@link SdfAtlas.cellAt}. Built on demand, dropped on every bake. */
+    private _cells: Map<number, GlyphInk> | null = null;
 
     constructor(options: SdfAtlasOptions = {}) {
         this.size = options.size ?? 48;
@@ -342,9 +344,33 @@ export class SdfAtlas {
         if (!g) {
             g = this._bake(entry, char);
             entry.glyphs.set(char, g);
+            this._cells = null;
         }
 
         return g;
+    }
+
+    /**
+     * @internal The font and character baked into the cell whose top left texel is (x, y), or null.
+     * The Canvas renderer draws glyph shapes as text with it, since it cannot sample the field.
+     */
+    cellAt(x: number, y: number): GlyphInk | null {
+        if (!this._cells) {
+            const cells = new Map<number, GlyphInk>();
+            const px = `${this.size}px`;
+
+            for (const { css, glyphs } of this._fonts.values()) {
+                const font = (size: number) => css.replace(px, `${size}px`);
+
+                for (const [char, g] of glyphs) {
+                    if (g.w > 0)
+                        cells.set(g.y * this._width + g.x, { font, size: this.size, char, left: g.left, top: g.top });
+                }
+            }
+            this._cells = cells;
+        }
+
+        return this._cells.get(y * this._width + x) ?? null;
     }
 
     /**
@@ -411,6 +437,7 @@ export class SdfAtlas {
 
     /** Forgets every glyph and starts over. Texts rebake what they need on their next frame. */
     clear(): void {
+        this._cells = null;
         this._fonts.clear();
         this._shelves = [];
         this._nextY = 0;

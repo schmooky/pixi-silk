@@ -25,7 +25,8 @@ export class GradientAtlas {
 
     /** The half-float texture that holds the ramps. */
     readonly source: BufferImageSource;
-    private readonly _data: Uint16Array;
+    /** @internal The ramps as half floats, premultiplied RGBA. The Canvas renderer reads them back. */
+    readonly _data: Uint16Array;
     private readonly _rows = new Map<string, Row>();
     private _nextRow = 0;
     private readonly _scratch = new Float32Array(RAMP_WIDTH * 4);

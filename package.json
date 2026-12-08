@@ -21,6 +21,7 @@
     "check:pages": "node scripts/check-pages.mjs",
     "check:wgsl": "node scripts/check-wgsl.mjs",
     "check:render": "node scripts/check-render.mjs",
+    "check:canvas": "node scripts/check-canvas.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "i18n:preview": "node packages/compiler/dist/cli.mjs preview --config packages/compiler/fixtures/silk.config.json --strings packages/compiler/fixtures/strings.xlsx --theme packages/compiler/fixtures/theme.json",
     "check:skills": "node scripts/check-skills.mjs",

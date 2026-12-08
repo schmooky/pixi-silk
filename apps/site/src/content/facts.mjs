@@ -14,7 +14,8 @@ export const SUMMARY =
     'Smooth vector graphics for PixiJS v8. Every shape is an exact signed distance field, anti-aliased per pixel in the shader, so edges stay smooth at any zoom, rotation and device pixel ratio without MSAA.';
 
 /** What the package needs. */
-export const REQUIRES = 'pixi.js ^8.6 as a peer dependency, and a browser with WebGL2 or WebGPU';
+export const REQUIRES =
+    'pixi.js ^8.6 as a peer dependency, and a browser with WebGL2 or WebGPU (Canvas 2D through the pixi-silk/canvas opt-in)';
 
 /**
  * Every entry point of the package, keyed by its subpath in package.json `exports`.
@@ -36,6 +37,11 @@ export const ENTRY_POINTS = {
         area: 'rendering',
         description:
             "enableWebGL1: opt-in GLSL ES 1.00 shaders for Pixi's WebGL1 fallback. Pass it to createSilkApp as `webgl1`.",
+    },
+    './canvas': {
+        area: 'rendering',
+        description:
+            "enableCanvas: draws SilkGraphics and SilkText on Pixi's Canvas renderer with Canvas 2D paths, gradients and shadows. createSilkApp loads it when Pixi starts that renderer.",
     },
     './glass': { area: 'paint', description: 'Glass: a frosted pane that blurs and bends what is behind it.' },
     './glow': { area: 'paint', description: 'Glow, Aurora and light helpers (neon, halo, rays, spectrum).' },
@@ -198,6 +204,11 @@ export const FACTS = [
         id: 'webgl1',
         // webgl1.ts: enableWebGL1; app.ts: webgl1 option; batch.ts: no batching while the hooks are set
         text: 'WebGL1 is opt-in. Pass `createSilkApp({ webgl1: enableWebGL1 })` with `enableWebGL1` from `pixi-silk/webgl1`, or call `enableWebGL1(app.renderer)` in your own Pixi app before the first SilkGraphics. On WebGL1 nothing batches.',
+    },
+    {
+        id: 'canvas',
+        // canvas.ts: enableCanvas; app.ts: loads it when renderer.name is 'canvas'; canvas/pipe.ts: no batching
+        text: "Pixi's Canvas renderer (`preference: 'canvas'`, PixiJS 8.16 or later) is opt-in. `createSilkApp` loads `pixi-silk/canvas` when Pixi starts it. In your own Pixi app call `enableCanvas()` from `pixi-silk/canvas`. Shapes, strokes, gradients, blur and shape operations draw with Canvas 2D. Dithering, Glass refraction and baked localized text do not.",
     },
     {
         id: 'joins',

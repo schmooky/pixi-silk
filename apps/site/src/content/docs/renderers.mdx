@@ -1,14 +1,15 @@
 ---
 title: Renderers
-seoTitle: 'WebGL2, WebGPU and WebGL1 renderers in pixi-silk'
-description: 'pixi-silk renders on WebGL2 by default, on WebGPU when you ask for it, and on WebGL1 when you opt in. How to pick one, set up your own Pixi app and turn on batching.'
-keywords: ['PixiJS WebGPU', 'pixi.js webgpu renderer', 'WGSL shader PixiJS', 'PixiJS WebGL2', 'PixiJS WebGL1', 'PixiJS batching']
-updated: 2026-11-20
-api: [createSilkApp, SilkAppOptions, enableWebGPU, enableWebGL1, enableSilkBatching]
+seoTitle: 'WebGL2, WebGPU, WebGL1 and Canvas 2D renderers in pixi-silk'
+description: 'pixi-silk renders on WebGL2 by default, on WebGPU when you ask, and on WebGL1 or Canvas 2D when you opt in. How to pick one, set up your app and turn on batching.'
+keywords: ['PixiJS WebGPU', 'pixi.js webgpu renderer', 'WGSL shader PixiJS', 'PixiJS WebGL2', 'PixiJS WebGL1', 'PixiJS Canvas renderer', 'PixiJS batching']
+updated: 2026-12-08
+api: [createSilkApp, SilkAppOptions, enableWebGPU, enableWebGL1, enableCanvas, enableSilkBatching]
 ---
 
 pixi-silk renders on WebGL2 by default and on WebGPU when you ask for it. Both run the same
-shader, a GLSL program and its WGSL port, so a scene looks the same on either.
+shader, a GLSL program and its WGSL port, so a scene looks the same on either. WebGL1 and Pixi's
+Canvas renderer are opt-in fallbacks.
 
 <Demo name="webgpu" height={300} caption="Turn on rotate. The left half is WebGL2, the right half WebGPU where your browser has it." />
 
@@ -123,6 +124,96 @@ devices.
   SwiftShader) and on Direct3D 11 (WARP) in CI. They have not run on WebGL1-only hardware, where
   limits, compile time and speed may differ.
 
+## Draw on Canvas 2D
+
+PixiJS 8.16 added a Canvas renderer, which draws with Canvas 2D and runs no shaders. Pixi marks it
+experimental. Silk shapes are shader programs, so without help they draw nothing there.
+`pixi-silk/canvas` adds a render pipe that reads the same shape records the shaders read and draws
+them again with Canvas 2D paths, gradients and shadows. Scene code stays the same.
+
+`createSilkApp` loads it when Pixi starts the Canvas renderer:
+
+```ts
+import { createSilkApp, SilkGraphics } from 'pixi-silk';
+
+const silk = await createSilkApp({ parent: document.body, preference: 'canvas' });
+
+silk.app.renderer.name; // 'canvas'
+silk.app.stage.addChild(new SilkGraphics().roundRect(20, 20, 160, 90, 24, 1).fill(0x30d158));
+```
+
+In your own Pixi app, call `enableCanvas()` once. It can run before or after `app.init()`, and it
+does nothing on WebGL and WebGPU:
+
+```ts
+import { Application } from 'pixi.js';
+import { SilkGraphics } from 'pixi-silk';
+import { enableCanvas } from 'pixi-silk/canvas';
+
+const app = new Application();
+
+await app.init({ preference: 'canvas' });
+enableCanvas();
+app.stage.addChild(new SilkGraphics().circle(60, 60, 40).fill(0x30d158));
+```
+
+Without the call, silk objects draw nothing on the Canvas renderer and log an error once. The
+module is its own entry point, about 14 kB minified and gzipped, so apps on WebGL or WebGPU do not
+ship it.
+
+### What draws on Canvas
+
+The shader stays the reference. On Canvas the browser anti-aliases the edges, so they can sit a
+fraction of a pixel from where the distance field puts them.
+
+| Feature | On Canvas | How |
+|---|---|---|
+| Rects, per-corner radii, squircles, pills, circles, ellipses, arcs, sectors, hearts, stars, polygons, triangles, paths, areas | works | one `Path2D` per shape, kept until the object changes. Squircle corners are Bezier curves fitted to the shader's superellipse |
+| Fills and strokes, `inside` / `center` / `outside` alignment, caps, joins, miter limit | works | aligned strokes are drawn twice as wide and clipped to the shape, or to everything but the shape |
+| Dashes and `dashOffset`, tapered polylines | works | `setLineDash`. Tapered strokes are filled outlines, one piece per dash |
+| Linear, radial and conic gradients, on fills and strokes | works | the OKLab ramp becomes up to 64 colour stops, within 1.5 of 255 of the ramp. `repeat` and `reflect` unroll the stops over the shape, up to 48 periods |
+| `blur`, soft shadows, glows, `spread`, `Glow` and `neon()` | works | a Canvas shadow of the shape, drawn off screen. A blur wide next to its shape is stacked from level sets, to follow the distance field as the shader does |
+| Inner shadows | works | three offscreen layers. The blur is a picture blur, which reaches a little further into sharp tips |
+| Shape operations (`union`, `subtract`, `intersect`, `exclude`, nested), and strokes of the result | works | offscreen layers combined with `destination-in` and `destination-out` |
+| `blend: 'add'`, tint, alpha, transforms, hit testing, the UI widgets | works | hit testing never touches the renderer |
+| `SilkText` and `drawText()` | degrades | drawn with `fillText` in the same font from the same layout, so letters keep their places. Outlines and a positive `dilate` are `strokeText`, shadows are Canvas shadows. A negative `dilate` and `aaWidth` do nothing. Stems can look a little heavier or lighter than the distance field |
+| Mesh gradients | degrades | a 61 x 61 picture of the gradient, scaled over the shape |
+| Gradients along a path (`along`) | degrades | arcs get a conic gradient. Polylines are stroked piece by piece, each with its own linear gradient |
+| Progressive blur | degrades | six blur levels, cross-faded along the angle |
+| A `SilkGraphics` as a `mask` | degrades | the filled shapes of the mask become a clip path with a hard edge. Blur and opacity of the mask do nothing, and of the shape operations only `union` is followed |
+| `Glass` | degrades | the frosted fill without the backdrop: no blur, refraction or dispersion |
+| Hairlines (`minStrokePx`) and `aaWidth` | degrades | Canvas draws a stroke thinner than a pixel fainter instead of keeping it a pixel wide |
+| Dithering (`dither`) | off | gradients and blurs are not dithered |
+| The shaded tip of a round arc (`tipShadow`) | off | the tip is drawn flat |
+| Baked localized text (`pixi-silk/i18n/pixi`) | off | `Silk` and `SilkMessage` draw nothing: the atlas pages hold distance fields, which Canvas cannot sample |
+| Batching | off | `enableSilkBatching()` has no effect. Every shape is a path draw of its own |
+| Pixi filters on silk objects | as Pixi | the Canvas renderer only runs filters that have a CSS filter |
+
+### What it costs
+
+Plain fills and strokes cost about what Pixi's own `Graphics` costs on Canvas. Blur, spread, inner
+shadows, shape operations and uneven stroke alignments go through offscreen layers and cost much
+more. To keep that off the frame, the pipe keeps the finished picture of every such shape that
+holds still. A shape drawn with the same scale, rotation and tint as the frame before is copied
+from its picture, and moving it is free. Turning or scaling it draws it again.
+
+Frame cost of 2000 objects at 1024 x 768 in headless Chrome on an Apple M4
+(`pnpm check:canvas --bench`), median ms per frame with the pixels read back:
+
+| Scene | WebGL2 | WebGL2, batched | Canvas |
+|---|---|---|---|
+| Fills, strokes and gradients, every object turning | 16 | 10 | 19 |
+| The same with 400 blurred shadows, every object turning | 15 | 13 | 129 |
+| The same with 400 blurred shadows, nothing turning | 15 | 12 | 17 |
+
+So keep blurred and combined shapes still on Canvas, or animate their position only. For a panel
+with many effects that turns or scales as one, set Pixi's `cacheAsTexture()` on its container.
+
+`pnpm build && pnpm check:canvas` draws 32 scenes on WebGL2 and on Canvas and compares them. The
+mean difference per colour channel stays under 1.5 of 255 for the rows marked "works", and under
+6 for the rows marked "degrades". Add `?renderer=canvas` to a docs URL to run every demo on that
+page on Canvas.
+
 ## Batch objects into one draw
 
 Batching is off by default. Call `enableSilkBatching()` before you create the objects:
@@ -134,7 +225,7 @@ enableSilkBatching();
 const dot = new SilkGraphics().circle(0, 0, 4).fill(0x0a84ff);
 ```
 
-It works on WebGL2 and on WebGPU, not on WebGL1. On WebGPU it also needs `enableWebGPU()`, which
+It works on WebGL2 and on WebGPU, not on WebGL1 or Canvas. On WebGPU it also needs `enableWebGPU()`, which
 `createSilkApp` calls for you. [Performance](/docs/performance/#batch-many-objects) says what breaks a batch.
 
 ## Glass on both renderers

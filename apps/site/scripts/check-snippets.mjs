@@ -118,6 +118,7 @@ writeFileSync(
                 'pixi-silk/path': [join(SRC, 'path.ts')],
                 'pixi-silk/webgpu': [join(SRC, 'webgpu.ts')],
                 'pixi-silk/webgl1': [join(SRC, 'webgl1.ts')],
+                'pixi-silk/canvas': [join(SRC, 'canvas.ts')],
                 'pixi-silk/text': [join(SRC, 'text.ts')],
                 'pixi-silk/text/bidi': [join(SRC, 'text/bidi.ts')],
                 'pixi-silk/i18n': [join(SRC, 'i18n.ts')],

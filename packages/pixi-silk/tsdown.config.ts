@@ -12,6 +12,7 @@ export default defineConfig({
         'src/glow.ts',
         'src/webgpu.ts',
         'src/webgl1.ts',
+        'src/canvas.ts',
         'src/text.ts',
         'src/text/bidi.ts',
         'src/i18n.ts',

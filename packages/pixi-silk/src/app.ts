@@ -27,6 +27,8 @@ export interface SilkAppOptions extends Partial<ApplicationOptions> {
      * where the browser has it. Pixi falls back to WebGL2 when it does not, and the app retries on
      * WebGL2 when WebGPU is offered but fails to start (it logs a warning). On WebGPU the app loads
      * the WGSL shader from `pixi-silk/webgpu` before it resolves, so SilkGraphics render on either.
+     * `'canvas'` starts Pixi's Canvas renderer (PixiJS 8.16 or later), and the app loads
+     * `pixi-silk/canvas` the same way. The retry on WebGL2 covers it too.
      */
     preference?: ApplicationOptions['preference'];
     /**
@@ -108,7 +110,7 @@ export async function createSilkApp(options: SilkAppOptions): Promise<SilkApp> {
         if (init.preference === 'webgl' || (Array.isArray(init.preference) && init.preference[0] === 'webgl')) {
             throw error;
         }
-        console.warn('pixi-silk: WebGPU failed to start, falling back to WebGL2.', error);
+        console.warn('pixi-silk: the preferred renderer failed to start, falling back to WebGL2.', error);
         try {
             app.destroy({ removeView: true });
         } catch {
@@ -120,6 +122,8 @@ export async function createSilkApp(options: SilkAppOptions): Promise<SilkApp> {
 
     // the WGSL program is a separate chunk: WebGL2 apps never download it
     if (app.renderer.name === 'webgpu') (await import('./webgpu')).enableWebGPU();
+    // and so is the Canvas 2D pipe, for `preference: 'canvas'` or a browser without WebGL
+    else if (app.renderer.name === 'canvas') (await import('./canvas')).enableCanvas();
     else if ((app.renderer as WebGLRenderer).context.webGLVersion === 1) {
         if (webgl1) webgl1(app.renderer);
         else
